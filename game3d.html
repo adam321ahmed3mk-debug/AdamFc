@@ -28,6 +28,7 @@ h2{color:#45e08a}
 .actionButtons{display:grid;grid-template-columns:repeat(3,65px);gap:7px}
 .actionButtons button{padding:12px 3px;font-size:12px;min-height:48px}
 #score{font-size:20px;color:#ffd34e;margin:8px}
+#timer{font-size:19px;color:#45e08a;font-weight:bold;margin:5px}
 #clubCards,#storeCards{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .playerCard{background:linear-gradient(145deg,#e8e8e8,#777);color:#171717;border-radius:12px;padding:12px;width:145px;font-weight:bold;border:2px solid white;position:relative}
 .playerCard h2{color:#171717;margin:7px}
@@ -43,8 +44,6 @@ h2{color:#45e08a}
 #storeTabs{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
 #storeTabs button{font-size:13px;padding:10px}
 .price{color:#5b2600;font-size:13px}
-
-/* شاشة التشكيلة */
 #formationPitch{
  position:relative;width:100%;max-width:650px;height:480px;margin:12px auto;
  border:3px solid #d8e8dc;border-radius:14px;overflow:hidden;
@@ -167,6 +166,7 @@ h2{color:#45e08a}
 
 <section id="gameArea" class="hidden">
  <div id="score">ADAM 0 - 0 CPU</div>
+ <div id="timer">02:00</div>
  <canvas id="gameCanvas" width="900" height="506"></canvas>
  <div id="controls">
   <div id="joystick"><div id="stick"></div></div>
@@ -191,6 +191,8 @@ let level=Number(localStorage.getItem("adamLevel")||1);
 let owned=JSON.parse(localStorage.getItem("adamOwned")||'["adam","starter"]');
 let difficulty="easy",mode=2,formation="4-3-3";
 let running=false,scoreA=0,scoreB=0;
+let matchDuration=120;
+let matchStart=0;
 let playersA=[],playersB=[],ball={x:450,y:253,vx:0,vy:0,owner:null};
 let active=0,keys={},sprinting=false,skillUntil=0,lastTime=0;
 const canvas=$("gameCanvas"),ctx=canvas.getContext("2d");
@@ -252,9 +254,7 @@ function getPlayer(id){return market.find(p=>p.id===id)||starters.find(p=>p.id==
 function initSquad(){
  let saved=localStorage.getItem("adamSquad");
  if(saved){try{squad=JSON.parse(saved)}catch(e){squad={}}}
- if(!Object.keys(squad).length){
-  squad={"0":"adam","9":"starter"};
- }
+ if(!Object.keys(squad).length){squad={"0":"adam","9":"starter"}}
 }
 function saveSquad(){localStorage.setItem("adamSquad",JSON.stringify(squad))}
 initSquad();save();
@@ -381,9 +381,20 @@ function startGame(){
  hideAll();$("gameArea").classList.remove("hidden");
  scoreA=0;scoreB=0;playersA=makeTeam(0);playersB=makeTeam(1);
  active=0;ball={x:450,y:253,vx:0,vy:0,owner:null};
- running=true;keys={};updateScore();lastTime=0;requestAnimationFrame(loop);
+ running=true;keys={};
+ matchStart=Date.now();
+ $("timer").textContent="02:00";
+ updateScore();lastTime=0;requestAnimationFrame(loop);
 }
 function updateScore(){$("score").textContent="ADAM "+scoreA+" - "+scoreB+" CPU"}
+function updateTimer(){
+ let elapsed=Math.floor((Date.now()-matchStart)/1000);
+ let remaining=Math.max(0,matchDuration-elapsed);
+ let mins=Math.floor(remaining/60);
+ let secs=remaining%60;
+ $("timer").textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
+ return remaining;
+}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function moveToward(p,x,y,speed){
@@ -444,33 +455,67 @@ function cpuActions(){
   ball.owner=null;ball.vx=-7;ball.vy=(H/2-carrier.y)*.035;
  }else moveToward(carrier,90,H/2,carrier.speed*.85);
 }
+
+function getBallHolderA(){
+ if(ball.owner&&playersA.includes(ball.owner))return ball.owner;
+ return null;
+}
 function passBall(){
- const p=activePlayer();if(!p)return;
- if(ball.owner!==p){trySteal();return}
- const mates=playersA.filter((q,i)=>i!==active);
- let target=mates.sort((a,b)=>dist(a,p)-dist(b,p))[0];
- if(target){ball.owner=null;let dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;ball.vx=dx/d*8;ball.vy=dy/d*8}
+ const holder=getBallHolderA();
+ if(!holder){trySteal();return}
+ active=playersA.indexOf(holder);
+ const p=holder;
+ const mates=playersA.filter(q=>q!==p);
+ if(!mates.length)return;
+ mates.sort((a,b)=>{
+  const sa=(p.x-a.x)*2-Math.abs(a.y-p.y)*.65;
+  const sb=(p.x-b.x)*2-Math.abs(b.y-p.y)*.65;
+  return sb-sa;
+ });
+ const target=mates[0];
+ const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;
+ ball.owner=null;
+ ball.x=p.x+12;ball.y=p.y;
+ ball.vx=dx/d*9;ball.vy=dy/d*9;
 }
 function shootBall(){
- const p=activePlayer();if(!p)return;
- if(ball.owner===p){ball.owner=null;ball.vx=8;ball.vy=(H/2-p.y)*.025}
- else trySteal();
+ let p=getBallHolderA();
+ if(!p){trySteal();return}
+ active=playersA.indexOf(p);
+ ball.owner=null;
+ ball.x=p.x+12;ball.y=p.y;
+ const dx=W-p.x,dy=H/2-p.y,d=Math.hypot(dx,dy)||1;
+ ball.vx=dx/d*13;
+ ball.vy=dy/d*13;
 }
 function trySteal(){
- const p=activePlayer();
- if(p&&ball.owner&&ball.owner.team===1&&dist(p,ball.owner)<65){ball.owner=p;ball.vx=0;ball.vy=0}
+ const p=activePlayer();if(!p)return;
+ if(ball.owner&&ball.owner.team===1){
+  if(dist(p,ball.owner)<75){
+   ball.owner=p;ball.vx=0;ball.vy=0;
+  }
+ }else if(!ball.owner&&dist(p,ball)<45){
+  ball.owner=p;ball.vx=0;ball.vy=0;
+ }
 }
 function switchPlayer(){
  if(!playersA.length)return;
  let nearest=0,best=Infinity;
- playersA.forEach((p,i)=>{let d=dist(p,ball);if(d<best){best=d;nearest=i}});
+ playersA.forEach((p,i)=>{
+  const d=dist(p,ball);
+  if(d<best){best=d;nearest=i}
+ });
  active=nearest;
 }
 function skillMove(){
  const p=activePlayer();if(!p)return;
- skillUntil=Date.now()+550;
- if(ball.owner===p){p.x=clamp(p.x+35,25,W-25);ball.x=p.x+12}
+ if(ball.owner!==p){trySteal();return}
+ skillUntil=Date.now()+700;
+ p.x=clamp(p.x+38,25,W-25);
+ p.y=clamp(p.y+(H/2-p.y)*.12,25,H-25);
+ ball.x=p.x+12;ball.y=p.y;
 }
+
 function checkGoal(){
  if(ball.x<25&&ball.y>190&&ball.y<316){scoreB++;resetAfterGoal();updateScore()}
  else if(ball.x>875&&ball.y>190&&ball.y<316){scoreA++;coins+=20;save();resetAfterGoal();updateScore()}
@@ -509,40 +554,70 @@ function draw(){
 }
 function loop(time){
  if(!running)return;
- lastTime=time;updatePlayer();aiTeam(playersA);aiTeam(playersB);
+
+ if(updateTimer()<=0){
+  endMatch(true);
+  return;
+ }
+
+ lastTime=time;
+ updatePlayer();aiTeam(playersA);aiTeam(playersB);
  updateBall();cpuActions();checkGoal();draw();
  requestAnimationFrame(loop);
 }
 
-const joystick=$("joystick"),stick=$("stick");
+const joystick=$("joystick");
+const stick=$("stick");
 let joyActive=false;
+
 function joystickMove(e){
  const r=joystick.getBoundingClientRect();
- let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+ let dx=e.clientX-(r.left+r.width/2);
+ let dy=e.clientY-(r.top+r.height/2);
  const max=42,d=Math.hypot(dx,dy);
  if(d>max){dx=dx/d*max;dy=dy/d*max}
- stick.style.left=(35+dx)+"px";stick.style.top=(35+dy)+"px";
- keys={left:dx<-10,right:dx>10,up:dy<-10,down:dy>10};
+ stick.style.left=(35+dx)+"px";
+ stick.style.top=(35+dy)+"px";
+ keys.left=dx<-10;
+ keys.right=dx>10;
+ keys.up=dy<-10;
+ keys.down=dy>10;
 }
 function joystickEnd(){
- joyActive=false;keys={};stick.style.left="35px";stick.style.top="35px";
+ joyActive=false;
+ keys.left=false;keys.right=false;keys.up=false;keys.down=false;
+ stick.style.left="35px";stick.style.top="35px";
 }
-joystick.addEventListener("pointerdown",e=>{joyActive=true;joystick.setPointerCapture(e.pointerId);joystickMove(e)});
-joystick.addEventListener("pointermove",e=>{if(joyActive)joystickMove(e)});
+joystick.addEventListener("pointerdown",e=>{
+ e.preventDefault();joyActive=true;
+ joystick.setPointerCapture(e.pointerId);joystickMove(e);
+});
+joystick.addEventListener("pointermove",e=>{
+ if(joyActive)joystickMove(e);
+});
 joystick.addEventListener("pointerup",joystickEnd);
 joystick.addEventListener("pointercancel",joystickEnd);
 
-$("passBtn").addEventListener("pointerdown",e=>{e.preventDefault();passBall()});
-$("shootBtn").addEventListener("pointerdown",e=>{e.preventDefault();shootBall()});
-$("switchBtn").addEventListener("pointerdown",e=>{e.preventDefault();switchPlayer()});
-$("tackleBtn").addEventListener("pointerdown",e=>{e.preventDefault();trySteal()});
-$("skillBtn").addEventListener("pointerdown",e=>{e.preventDefault();skillMove()});
-let sprintStart=0;
-$("sprintBtn").addEventListener("pointerdown",e=>{e.preventDefault();sprintStart=Date.now();sprinting=true});
-function sprintEnd(){sprinting=false;if(Date.now()-sprintStart<250)skillMove()}
-$("sprintBtn").addEventListener("pointerup",sprintEnd);
-$("sprintBtn").addEventListener("pointercancel",sprintEnd);
-$("sprintBtn").addEventListener("pointerleave",sprintEnd);
+function connectButton(id,action){
+ $(id).addEventListener("pointerdown",e=>{
+  e.preventDefault();action();
+ });
+}
+connectButton("passBtn",passBall);
+connectButton("shootBtn",shootBall);
+connectButton("switchBtn",switchPlayer);
+connectButton("tackleBtn",trySteal);
+connectButton("skillBtn",skillMove);
+
+const sprintBtn=$("sprintBtn");
+sprintBtn.addEventListener("pointerdown",e=>{
+ e.preventDefault();sprinting=true;
+});
+function stopSprint(){sprinting=false}
+sprintBtn.addEventListener("pointerup",stopSprint);
+sprintBtn.addEventListener("pointercancel",stopSprint);
+sprintBtn.addEventListener("lostpointercapture",stopSprint);
+sprintBtn.addEventListener("pointerleave",stopSprint);
 
 function addXP(amount){
  xp+=amount;
@@ -552,8 +627,12 @@ function addXP(amount){
 function endMatch(reward){
  if(!running)return;
  running=false;
- if(reward){coins+=50;addXP(50);alert("انتهت المباراة! حصلت على 50 كوينز و50 XP")}
- else alert("تم إنهاء المباراة");
+ sprinting=false;
+ keys={};
+ if(reward){
+  coins+=50;addXP(50);
+  alert("انتهت المباراة! النتيجة: "+scoreA+" - "+scoreB+" — حصلت على 50 كوينز و50 XP");
+ }else alert("تم إنهاء المباراة");
  save();goHome();
 }
 drawField();
