@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ADAM FC 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07130f;color:white;font-family:Arial;overflow:hidden}
+header{height:48px;background:#10251c;color:#45e08a;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:22px}
+#game{width:100%;height:calc(100dvh - 48px);display:block}
+#hud{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:#07130fee;padding:10px 22px;border:1px solid #d6bd67;border-radius:12px;font-weight:bold;white-space:nowrap}
+#controls{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;align-items:end}
+.pad{display:grid;grid-template-columns:repeat(3,48px);gap:5px}
+button{border:1px solid #ffffff66;border-radius:12px;background:#ffffffdf;color:#10251c;font-size:20px;font-weight:bold;width:48px;height:48px;touch-action:none}
+.actions{display:flex;gap:8px}
+.actions button{width:62px;height:62px;border-radius:50%;background:#45e08a}
+#msg{position:absolute;top:105px;left:0;right:0;text-align:center;color:white;font-weight:bold;text-shadow:0 2px 5px black}
+</style>
+</head>
+<body>
+<header>⚽ ADAM FC</header>
+<div id="hud">ADAM 0 - 0 CPU</div>
+<div id="msg">استعد للمباراة!</div>
+<canvas id="game"></canvas>
+<div id="controls">
+<div class="pad">
+<span></span><button data-key="up">⬆</button><span></span>
+<button data-key="left">⬅</button><button data-key="down">⬇</button><button data-key="right">➡</button>
+</div>
+<div class="actions">
+<button id="pass">تمريرة</button><button id="shoot">تسديد</button>
+</div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const canvas=document.querySelector('#game');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x86b9e0);
+scene.fog=new THREE.Fog(0x86b9e0,45,100);
+
+const camera=new THREE.PerspectiveCamera(48,1,.1,150);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+
+scene.add(new THREE.HemisphereLight(0xddeeff,0x34552b,2));
+const sun=new THREE.DirectionalLight(0xfff3d5,3);
+sun.position.set(-12,25,12);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-30;sun.shadow.camera.right=30;
+sun.shadow.camera.top=30;sun.shadow.camera.bottom=-30;
+scene.add(sun);
+
+const grassMat=new THREE.MeshStandardMaterial({color:0x267d3b,roughness:.9});
+const grass=new THREE.Mesh(new THREE.PlaneGeometry(34,52),grassMat);
+grass.rotation.x=-Math.PI/2;
+grass.receiveShadow=true;scene.add(grass);
+
+for(let i=0;i<13;i++){
+const stripe=new THREE.Mesh(
+new THREE.PlaneGeometry(34,4),
+new THREE.MeshStandardMaterial({color:i%2?0x308c43:0x176b32})
+);
+stripe.rotation.x=-Math.PI/2;
+stripe.position.set(0,.012,-24+i*4);
+scene.add(stripe);
+}
+
+function line(x,z,w,h){
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,.035,h),
+new THREE.MeshBasicMaterial({color:0xffffff}));
+m.position.set(x,.04,z);scene.add(m);
+}
+line(0,-26,34,.12);line(0,26,34,.12);
+line(-17,0,.12,52);line(17,0,.12,52);
+line(0,0,.12,52);
+
+const circle=new THREE.Mesh(new THREE.TorusGeometry(5,.05,8,64),
+new THREE.MeshBasicMaterial({color:'white'}));
+circle.rotation.x=Math.PI/2;circle.position.y=.05;scene.add(circle);
+
+function goal(z,dir){
+const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.4});
+for(const x of [-4,4]){
+const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,3.2,12),mat);
+post.position.set(x,1.6,z);post.castShadow=true;scene.add(post);
+}
+const bar=new THREE.Mesh(new THREE.BoxGeometry(8,.16,.16),mat);
+bar.position.set(0,3.2,z);scene.add(bar);
+const net=new THREE.Mesh(new THREE.BoxGeometry(8,3,.1),
+new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.25}));
+net.position.set(0,1.6,z+dir*.8);scene.add(net);
+}
+goal(-26,-1);goal(26,1);
+
+const standMat=new THREE.MeshStandardMaterial({color:0x303b48});
+for(let side of [-1,1]){
+for(let row=0;row<4;row++){
+const stand=new THREE.Mesh(new THREE.BoxGeometry(5,.8,52),
+standMat);
+stand.position.set(side*19,1+row*.85,0);
+scene.add(stand);
+}
+for(let i=0;i<95;i++){
+const person=new THREE.Mesh(new THREE.SphereGeometry(.16,8,8),
+new THREE.MeshStandardMaterial({color:[0xd84b45,0xe7d9b7,0x4169a1,0xffffff][i%4]}));
+person.position.set(side*(17.1+Math.floor(i/24)*.85),.9+(Math.floor(i/24))*.85,-24+(i%24)*2);
+scene.add(person);
+}
+}
+
+function player(color,x,z){
+const g=new THREE.Group();
+const shirt=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.75,5,10),
+new THREE.MeshStandardMaterial({color,roughness:.65}));
+shirt.position.y=1.15;shirt.castShadow=true;g.add(shirt);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.29,20,16),
+new THREE.MeshStandardMaterial({color:0xc88d65}));
+head.position.y=2.05;head.castShadow=true;g.add(head);
+for(let side of [-1,1]){
+const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.65,4,8),
+new THREE.MeshStandardMaterial({color:0x202c3d}));
+leg.position.set(side*.2,.43,0);g.add(leg);
+}
+g.position.set(x,0,z);scene.add(g);return g;
+}
+
+const hero=player(0xe53935,0,9);
+const rivals=[player(0x2455e8,-5,-6),player(0x2455e8,5,-10)];
+const mates=[player(0xe53935,-6,5),player(0xe53935,6,2)];
+
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.4,32,24),
+new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3,metalness:.05}));
+ball.position.set(0,.4,5);ball.castShadow=true;scene.add(ball);
+
+const keys={};
+document.querySelectorAll('[data-key]').forEach(b=>{
+let k=b.dataset.key;
+b.onpointerdown=e=>{e.preventDefault();keys[k]=true};
+b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=false;
+});
+
+let score=0;
+const velocity=new THREE.Vector3();
+function kick(power){
+if(hero.position.distanceTo(ball.position)<3){
+velocity.set((hero.position.x-ball.position.x)*.025,power*.12,-power);
+document.querySelector('#msg').textContent='تسديدة قوية!';
+}else{
+document.querySelector('#msg').textContent='اقترب من الكرة أولاً!';
+}
+}
+document.querySelector('#shoot').onclick=()=>kick(.8);
+document.querySelector('#pass').onclick=()=>kick(.35);
+
+function resize(){
+let w=canvas.clientWidth,h=canvas.clientHeight;
+renderer.setSize(w,h,false);
+camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);resize();
+
+function animate(){
+requestAnimationFrame(animate);
+const speed=.17;
+if(keys.up)hero.position.z-=speed;
+if(keys.down)hero.position.z+=speed;
+if(keys.left)hero.position.x-=speed;
+if(keys.right)hero.position.x+=speed;
+hero.position.x=THREE.MathUtils.clamp(hero.position.x,-15,15);
+hero.position.z=THREE.MathUtils.clamp(hero.position.z,-24,24);
+
+if(hero.position.distanceTo(ball.position)<1.4){
+ball.position.x+=(hero.position.x-ball.position.x)*.04;
+ball.position.z+=(hero.position.z-ball.position.z)*.04;
+}
+ball.position.add(velocity);
+velocity.multiplyScalar(.985);
+ball.position.y=.4;
+
+if(ball.position.z < -25 && Math.abs(ball.position.x)<4){
+score++;
+document.querySelector('#hud').textContent=`ADAM ${score} - 0 CPU`;
+document.querySelector('#msg').textContent='⚽ هدف رائع!';
+ball.position.set(0,.4,5);velocity.set(0,0,0);
+}
+if(ball.position.z>25 || Math.abs(ball.position.x)>16){
+ball.position.set(0,.4,5);velocity.set(0,0,0);
+}
+
+camera.position.set(hero.position.x*.35,16,hero.position.z+20);
+camera.lookAt(hero.position.x,0,hero.position.z-5);
+renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>
