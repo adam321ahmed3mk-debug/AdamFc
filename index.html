@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADAM FC 3D</title>
+<style>
+body{margin:0;overflow:hidden;background:#174d27;font-family:Arial;color:white}
+canvas{display:block}
+#top{position:fixed;top:12px;width:100%;text-align:center;font-size:25px;font-weight:bold}
+#score{font-size:19px}
+#controls{position:fixed;bottom:18px;left:12px;right:12px;display:flex;justify-content:space-between}
+button{background:#102bdb;color:white;border:2px solid white;border-radius:12px;padding:15px;font-size:17px;touch-action:none}
+#move{display:grid;grid-template-columns:55px 55px 55px;gap:5px}
+#move button{padding:10px}
+#start{position:fixed;inset:0;background:#061b0de8;display:flex;align-items:center;justify-content:center;text-align:center}
+#start div{background:#153d26;padding:28px;border-radius:20px}
+#start h1{font-size:38px;color:#62ff91}
+</style>
+</head>
+<body>
+<div id="top">ADAM FC 3D<div id="score">0 - 0</div></div>
+<div id="controls">
+<div id="move">
+<button></button><button id="up">▲</button><button></button>
+<button id="left">◀</button><button id="down">▼</button><button id="right">▶</button>
+</div>
+<div><button id="pass">تمرير</button><button id="shoot">تسديد</button></div>
+</div>
+<div id="start"><div><h1>ADAM FC</h1><p>كرة القدم ثلاثية الأبعاد</p><button id="begin">ابدأ المباراة</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x335533,2));
+const light=new THREE.DirectionalLight(0xffffff,2);
+light.position.set(-5,15,8);scene.add(light);
+const green=new THREE.MeshStandardMaterial({color:0x168238});
+const white=new THREE.MeshStandardMaterial({color:0xffffff});
+const blue=new THREE.MeshStandardMaterial({color:0x176bff});
+const red=new THREE.MeshStandardMaterial({color:0xe52b35});
+const black=new THREE.MeshStandardMaterial({color:0x171717});
+const skin=new THREE.MeshStandardMaterial({color:0xd9a47d});
+function block(w,h,d,m,x,y,z){
+let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+o.position.set(x,y,z);scene.add(o);return o;
+}
+block(30,.1,46,green,0,0,0);
+for(let z=-20;z<22;z+=10){
+block(30,.02,5.7,new THREE.MeshStandardMaterial({color:z%20?0x218d3d:0x197b35}),0,.06,z);
+}
+function mark(x1,z1,x2,z2){
+let dx=x2-x1,dz=z2-z1;
+let o=block(.12,.04,Math.hypot(dx,dz),white,(x1+x2)/2,.12,(z1+z2)/2);
+o.rotation.y=Math.atan2(dx,dz);
+}
+mark(-15,-23,15,-23);mark(-15,23,15,23);
+mark(-15,-23,-15,23);mark(15,-23,15,23);
+mark(-15,0,15,0);
+let circle=new THREE.Mesh(new THREE.RingGeometry(4.7,4.85,60),white);
+circle.rotation.x=-Math.PI/2;circle.position.y=.13;scene.add(circle);
+for(let z of [-23,23]){
+block(7,2.5,.3,white,0,1.3,z);
+block(.3,2.5,3,white,-3.5,1.3,z);
+block(.3,2.5,3,white,3.5,1.3,z);
+}
+function player(x,z,shirt){
+let g=new THREE.Group();
+let body=new THREE.Mesh(new THREE.CylinderGeometry(.4,.48,1,12),shirt);
+body.position.y=1;g.add(body);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,12),skin);
+head.position.y=1.7;g.add(head);
+let a=block(.17,.6,.18,black,-.18,.3,0);
+let b=block(.17,.6,.18,black,.18,.3,0);
+a.position.y=.3;b.position.y=.3;g.add(a,b);
+g.position.set(x,0,z);scene.add(g);return g;
+}
+const hero=player(0,10,blue);
+const teammates=[player(-5,4,blue),player(5,2,blue)];
+const enemies=[player(-5,-8,red),player(5,-8,red),player(0,-15,red)];
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.35,20,16),white);
+ball.position.set(0,.4,8.7);scene.add(ball);
+let keys={},vx=0,vz=0,go=false,score=0;
+['up','down','left','right'].forEach(k=>{
+let b=document.getElementById(k);
+b.onpointerdown=e=>{e.preventDefault();keys[k]=true};
+b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=false;
+});
+function kick(power){
+let dx=ball.position.x-hero.position.x;
+let dz=ball.position.z-hero.position.z;
+if(Math.hypot(dx,dz)<2.5){vx=dx*.1;vz=-power;}
+}
+document.getElementById('shoot').onclick=()=>kick(.65);
+document.getElementById('pass').onclick=()=>kick(.3);
+document.getElementById('begin').onclick=()=>{
+go=true;document.getElementById('start').style.display='none';
+};
+function reset(){ball.position.set(0,.4,8.7);vx=vz=0;hero.position.set(0,0,10);}
+function animate(){
+requestAnimationFrame(animate);
+if(go){
+let dx=(keys.right?1:0)-(keys.left?1:0);
+let dz=(keys.down?1:0)-(keys.up?1:0);
+hero.position.x=Math.max(-14,Math.min(14,hero.position.x+dx*.14));
+hero.position.z=Math.max(-21,Math.min(21,hero.position.z+dz*.14));
+if(Math.hypot(ball.position.x-hero.position.x,ball.position.z-hero.position.z)<1.2){
+ball.position.x+=(hero.position.x-ball.position.x)*.04;
+ball.position.z+=(hero.position.z+1-ball.position.z)*.04;
+}
+ball.position.x+=vx;ball.position.z+=vz;
+vx*=.985;vz*=.985;
+if(Math.abs(ball.position.x)>14)vx=-vx;
+if(ball.position.z<-23){
+if(Math.abs(ball.position.x)<3.5){
+score++;document.getElementById('score').textContent=score+' - 0';
+}
+reset();
+}
+if(ball.position.z>23)reset();
+enemies.forEach((p,i)=>{
+p.position.x+=(ball.position.x+(i-1)*3-p.position.x)*.004;
+p.position.z+=(-10-p.position.z)*.003;
+});
+}
+camera.position.set(hero.position.x*.5,13,hero.position.z+15);
+camera.lookAt(hero.position.x,0,hero.position.z-4);
+renderer.render(scene,camera);
+}
+animate();
+onresize=()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+};
+</script>
+</body>
+</html>
