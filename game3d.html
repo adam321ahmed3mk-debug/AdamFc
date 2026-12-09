@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#07130f;color:white;font-family:Arial;text-align:center;user-select:none}
-header{padding:12px;background:#10251c;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
+header{padding:12px;background:#10251c;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
 .logo{font-size:23px;font-weight:bold;color:#45e08a}
 .coins{color:#ffd34e;font-weight:bold}
 button{border:0;border-radius:12px;padding:12px 18px;background:#45e08a;color:#062015;font-weight:bold;font-size:15px;cursor:pointer}
@@ -29,9 +29,7 @@ h2{color:#45e08a}
 .actionButtons button{padding:12px 3px;font-size:12px;min-height:48px}
 #score{font-size:20px;color:#ffd34e;margin:8px}
 #timer{font-size:19px;color:#45e08a;font-weight:bold;margin:5px}
-#clubCards,#storeCards{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .playerCard{background:linear-gradient(145deg,#e8e8e8,#777);color:#171717;border-radius:12px;padding:12px;width:145px;font-weight:bold;border:2px solid white;position:relative}
-.playerCard h2{color:#171717;margin:7px}
 .playerCard .rating{font-size:30px}
 .playerCard .position{font-size:12px}
 .playerCard .category{font-size:11px;color:#333}
@@ -43,6 +41,7 @@ h2{color:#45e08a}
 #levelText{color:#ffd34e;font-weight:bold}
 #storeTabs{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
 #storeTabs button{font-size:13px;padding:10px}
+#storeCards{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .price{color:#5b2600;font-size:13px}
 #formationPitch{
  position:relative;width:100%;max-width:650px;height:480px;margin:12px auto;
@@ -72,12 +71,23 @@ h2{color:#45e08a}
 #pickList{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .pickItem{background:linear-gradient(145deg,#eee,#888);color:#111;border:2px solid white;border-radius:9px;padding:9px;width:110px}
 .pickItem button{font-size:11px;padding:7px;width:100%;margin-top:5px}
+.accountInput,.teamSelect{
+ padding:12px;border-radius:10px;width:90%;max-width:400px;
+ margin:7px;background:#fff;color:#111;border:1px solid #45e08a;
+ font-size:15px;
+}
+#accountDisplay{font-size:12px;color:white;line-height:1.6}
 </style>
 </head>
 <body>
 
 <header>
  <div class="logo">⚽ ADAM FC</div>
+ <div id="accountDisplay">
+  PLAYER: <span id="accountNameDisplay">PLAYER</span>
+  <br>
+  CLUB: <span id="teamNameDisplay">Real Madrid</span>
+ </div>
  <div class="coins">🪙 <span id="coins">500</span></div>
  <div id="levelText">LEVEL 1</div>
 </header>
@@ -88,11 +98,49 @@ h2{color:#45e08a}
   <p>ابدأ مشوارك وكون فريقك الخاص!</p>
   <div class="small">العب مباريات واجمع الكوينز وافتح لاعبين جدد</div>
  </div>
+
+ <div class="panel">
+  <h2>👤 ACCOUNT & CLUB</h2>
+
+  <div id="accountSetup">
+   <input id="accountInput" class="accountInput"
+    maxlength="18" placeholder="اكتب اسم حسابك">
+   <br>
+
+   <select id="teamSelect" class="teamSelect">
+    <option value="Real Madrid">Real Madrid</option>
+    <option value="Barcelona">Barcelona</option>
+    <option value="Manchester City">Manchester City</option>
+    <option value="Liverpool">Liverpool</option>
+    <option value="Bayern Munich">Bayern Munich</option>
+    <option value="Paris Saint-Germain">PSG</option>
+    <option value="Al Ahly">Al Ahly</option>
+    <option value="Zamalek">Zamalek</option>
+    <option value="Arsenal">Arsenal</option>
+    <option value="Chelsea">Chelsea</option>
+    <option value="Manchester United">Manchester United</option>
+    <option value="Inter Milan">Inter Milan</option>
+    <option value="AC Milan">AC Milan</option>
+    <option value="Juventus">Juventus</option>
+   </select>
+   <br>
+
+   <button onclick="saveAccount()">SAVE ACCOUNT</button>
+  </div>
+
+  <div id="accountSaved" class="hidden">
+   <h3>✅ ACCOUNT CREATED</h3>
+   <p>PLAYER: <span id="savedName"></span></p>
+   <p>CLUB: <span id="savedTeam"></span></p>
+  </div>
+ </div>
+
  <div class="menuButtons">
   <button onclick="showPlay()">▶ PLAY</button>
   <button onclick="showClub()">👥 MY CLUB</button>
   <button onclick="showStore()">🛒 STORE</button>
  </div>
+
  <div class="panel">
   <h2>مميزات اللعبة</h2>
   <p>⚽ مباريات كرة قدم</p>
@@ -127,6 +175,7 @@ h2{color:#45e08a}
    <span>📋 <span id="formationName">4-3-3</span></span>
   </div>
   <p class="small">اضغط على أي مركز في الملعب لتغيير اللاعب</p>
+
   <div id="formationPitch">
    <div class="pitchLine" id="midLine"></div>
    <div class="pitchLine" id="centerCircle"></div>
@@ -134,15 +183,18 @@ h2{color:#45e08a}
    <div class="pitchLine" id="boxBottom"></div>
    <div id="formationSlots"></div>
   </div>
+
   <h3>اختيار التشكيلة</h3>
   <button class="option" onclick="setFormation('4-3-3')">4-3-3</button>
   <button class="option" onclick="setFormation('4-4-2')">4-4-2</button>
   <button class="option" onclick="setFormation('4-2-3-1')">4-2-3-1</button>
+
   <div id="pickPlayer" class="hidden">
    <h3 id="pickTitle">اختر لاعباً</h3>
    <div id="pickList"></div>
    <button class="option" onclick="closePicker()">إغلاق</button>
   </div>
+
   <p><button onclick="showStore()">🛒 شراء لاعبين</button></p>
   <p><button class="option" onclick="goHome()">رجوع</button></p>
  </div>
@@ -153,21 +205,24 @@ h2{color:#45e08a}
   <h2>🛒 PLAYER STORE</h2>
   <p>اشتري لاعبين وطور فريقك</p>
   <p>رصيدك: 🪙 <span id="storeCoins">500</span></p>
+
   <div id="storeTabs">
    <button onclick="showCategory('all')">ALL</button>
    <button onclick="showCategory('icons')">⭐ ICONS</button>
    <button onclick="showCategory('heroes')">🦸 HEROES</button>
    <button onclick="showCategory('special')">🌟 PLAYERS</button>
   </div>
+
   <div id="storeCards"></div>
   <p><button class="option" onclick="goHome()">رجوع</button></p>
  </div>
 </section>
 
 <section id="gameArea" class="hidden">
- <div id="score">ADAM 0 - 0 CPU</div>
+ <div id="score">PLAYER 0 - 0 CPU</div>
  <div id="timer">02:00</div>
  <canvas id="gameCanvas" width="900" height="506"></canvas>
+
  <div id="controls">
   <div id="joystick"><div id="stick"></div></div>
   <div class="actionButtons">
@@ -179,22 +234,67 @@ h2{color:#45e08a}
    <button id="sprintBtn">SPRINT</button>
   </div>
  </div>
+
  <p class="small">حرّك عصا التحكم للتحرك. اضغط SPRINT للجري.</p>
  <button onclick="endMatch(false)">إنهاء المباراة</button>
 </section>
 
 <script>
 const $=id=>document.getElementById(id);
+
+/* بيانات الحساب */
+let accountName=localStorage.getItem("adamAccountName")||"PLAYER";
+let teamName=localStorage.getItem("adamTeamName")||"Real Madrid";
+
+function loadAccount(){
+ $("accountNameDisplay").textContent=accountName;
+ $("teamNameDisplay").textContent=teamName;
+
+ if(localStorage.getItem("adamAccountCreated")==="yes"){
+  $("accountSetup").classList.add("hidden");
+  $("accountSaved").classList.remove("hidden");
+  $("savedName").textContent=accountName;
+  $("savedTeam").textContent=teamName;
+ }else{
+  $("accountSetup").classList.remove("hidden");
+  $("accountSaved").classList.add("hidden");
+  $("accountInput").value=accountName==="PLAYER"?"":accountName;
+  $("teamSelect").value=teamName;
+ }
+}
+
+function saveAccount(){
+ const name=$("accountInput").value.trim();
+
+ if(!name){
+  alert("اكتب اسم الحساب الأول!");
+  return;
+ }
+
+ accountName=name;
+ teamName=$("teamSelect").value;
+
+ localStorage.setItem("adamAccountName",accountName);
+ localStorage.setItem("adamTeamName",teamName);
+ localStorage.setItem("adamAccountCreated","yes");
+
+ loadAccount();
+ alert("تم إنشاء حسابك بنجاح!");
+}
+
+/* بيانات اللعبة */
 let coins=Number(localStorage.getItem("adamCoins")||500);
 let xp=Number(localStorage.getItem("adamXP")||0);
 let level=Number(localStorage.getItem("adamLevel")||1);
 let owned=JSON.parse(localStorage.getItem("adamOwned")||'["adam","starter"]');
+
 let difficulty="easy",mode=2,formation="4-3-3";
 let running=false,scoreA=0,scoreB=0;
-let matchDuration=120;
-let matchStart=0;
-let playersA=[],playersB=[],ball={x:450,y:253,vx:0,vy:0,owner:null};
+let matchDuration=120,matchStart=0;
+let playersA=[],playersB=[];
+let ball={x:450,y:253,vx:0,vy:0,owner:null};
 let active=0,keys={},sprinting=false,skillUntil=0,lastTime=0;
+
 const canvas=$("gameCanvas"),ctx=canvas.getContext("2d");
 const W=900,H=506;
 
@@ -237,6 +337,7 @@ const positions={
 {pos:"CDM",x:37,y:60},{pos:"CDM",x:63,y:60},
 {pos:"CAM",x:50,y:42},{pos:"LW",x:19,y:30},{pos:"RW",x:81,y:30},{pos:"ST",x:50,y:17}]
 };
+
 let squad={};
 let selectedSlot=-1;
 
@@ -250,26 +351,47 @@ function save(){
  $("playLevel").textContent="LEVEL "+level+" • XP "+xp;
  $("storeCoins").textContent=coins;
 }
-function getPlayer(id){return market.find(p=>p.id===id)||starters.find(p=>p.id===id)}
+
+function getPlayer(id){
+ return market.find(p=>p.id===id)||starters.find(p=>p.id===id);
+}
+
 function initSquad(){
  let saved=localStorage.getItem("adamSquad");
  if(saved){try{squad=JSON.parse(saved)}catch(e){squad={}}}
- if(!Object.keys(squad).length){squad={"0":"adam","9":"starter"}}
+ if(!Object.keys(squad).length)squad={"0":"adam","9":"starter"};
 }
 function saveSquad(){localStorage.setItem("adamSquad",JSON.stringify(squad))}
-initSquad();save();
+
+initSquad();
+loadAccount();
+save();
 
 function hideAll(){
  ["home","play","club","store","gameArea"].forEach(id=>$(id).classList.add("hidden"));
 }
-function goHome(){running=false;hideAll();$("home").classList.remove("hidden")}
-function showPlay(){hideAll();$("play").classList.remove("hidden");save()}
+function goHome(){
+ running=false;
+ hideAll();
+ $("home").classList.remove("hidden");
+}
+function showPlay(){
+ hideAll();
+ $("play").classList.remove("hidden");
+ save();
+}
 function showClub(){
- hideAll();$("club").classList.remove("hidden");renderFormation();
+ hideAll();
+ $("club").classList.remove("hidden");
+ renderFormation();
 }
 function showStore(){
- hideAll();$("store").classList.remove("hidden");showCategory("all");save();
+ hideAll();
+ $("store").classList.remove("hidden");
+ showCategory("all");
+ save();
 }
+
 function chooseDifficulty(d,b){
  difficulty=d;
  document.querySelectorAll("#play .option").forEach(x=>x.classList.remove("active"));
@@ -282,14 +404,17 @@ function chooseMode(n,b){
  });
  b.classList.add("active");
 }
+
 function setFormation(f){
  formation=f;
  $("formationName").textContent=f;
  renderFormation();
 }
+
 function cardClass(cat){
  return cat==="icons"?"iconCard":cat==="heroes"?"heroCard":"specialCard";
 }
+
 function renderPlayerCard(p,withButton){
  let div=document.createElement("div");
  div.className="playerCard "+cardClass(p.cat||"special");
@@ -303,6 +428,7 @@ function renderPlayerCard(p,withButton){
  if(withButton)div.querySelector("button").onclick=()=>buyPlayer(p.id);
  return div;
 }
+
 function showCategory(category){
  $("storeCards").innerHTML="";
  let list=category==="all"?market:market.filter(p=>p.cat===category);
@@ -316,14 +442,19 @@ function showCategory(category){
   $("storeCards").appendChild(card);
  });
 }
+
 function buyPlayer(id){
  let p=market.find(x=>x.id===id);
  if(!p)return;
  if(owned.includes(id)){alert("أنت تمتلك هذا اللاعب بالفعل!");return}
  if(coins<p.price){alert("الكوينز غير كافية! تحتاج "+(p.price-coins)+" كوينز إضافية.");return}
- coins-=p.price;owned.push(id);save();showCategory("all");
+ coins-=p.price;
+ owned.push(id);
+ save();
+ showCategory("all");
  alert("مبروك! اشتريت "+p.name+" وأصبح في MY CLUB");
 }
+
 function renderFormation(){
  $("formationName").textContent=formation;
  const slots=positions[formation];
@@ -333,7 +464,8 @@ function renderFormation(){
   let div=document.createElement("div");
   div.className="formationSlot "+(p?"":"empty");
   if(selectedSlot===i)div.classList.add("selected");
-  div.style.left=s.x+"%";div.style.top=s.y+"%";
+  div.style.left=s.x+"%";
+  div.style.top=s.y+"%";
   div.innerHTML=p?
    `<span class="ovr">${p.rating}</span><span class="slotName">${p.name}</span><span class="slotPos">${s.pos}</span>`:
    `<span class="ovr">+</span><span class="slotName">إضافة لاعب</span><span class="slotPos">${s.pos}</span>`;
@@ -341,9 +473,13 @@ function renderFormation(){
   $("formationSlots").appendChild(div);
  });
  let total=0,count=0;
- slots.forEach((s,i)=>{let p=squad[i]?getPlayer(squad[i]):null;if(p){total+=p.rating;count++}});
+ slots.forEach((s,i)=>{
+  let p=squad[i]?getPlayer(squad[i]):null;
+  if(p){total+=p.rating;count++}
+ });
  $("teamRating").textContent=count?Math.round(total/count):0;
 }
+
 function openPicker(index){
  selectedSlot=index;
  $("pickTitle").textContent="اختر لاعباً لمركز "+positions[formation][index].pos;
@@ -358,35 +494,62 @@ function openPicker(index){
   $("pickList").appendChild(div);
  });
 }
+
 function putPlayer(index,id){
  for(let k in squad){if(squad[k]===id)delete squad[k]}
- squad[index]=id;saveSquad();closePicker();renderFormation();
+ squad[index]=id;
+ saveSquad();
+ closePicker();
+ renderFormation();
 }
 function closePicker(){
- $("pickPlayer").classList.add("hidden");selectedSlot=-1;
+ $("pickPlayer").classList.add("hidden");
+ selectedSlot=-1;
 }
 
+/* إعداد المباراة */
 function makeTeam(team){
  const arr=[];
  const count=mode;
  for(let i=0;i<count;i++){
   let x,y;
-  if(team===0){x=100+(i%4)*65;y=H/2+(Math.floor(i/4)-1)*95}
-  else{x=800-(i%4)*65;y=H/2+(Math.floor(i/4)-1)*95}
-  arr.push({x,y,homeX:x,homeY:y,team,number:i+1,speed:team===0?2.5:2.1});
+  if(team===0){
+   x=100+(i%4)*65;
+   y=H/2+(Math.floor(i/4)-1)*95;
+  }else{
+   x=800-(i%4)*65;
+   y=H/2+(Math.floor(i/4)-1)*95;
+  }
+  arr.push({
+   x,y,homeX:x,homeY:y,team,number:i+1,
+   speed:team===0?2.5:2.1
+  });
  }
  return arr;
 }
+
 function startGame(){
- hideAll();$("gameArea").classList.remove("hidden");
- scoreA=0;scoreB=0;playersA=makeTeam(0);playersB=makeTeam(1);
- active=0;ball={x:450,y:253,vx:0,vy:0,owner:null};
- running=true;keys={};
+ hideAll();
+ $("gameArea").classList.remove("hidden");
+ scoreA=0;
+ scoreB=0;
+ playersA=makeTeam(0);
+ playersB=makeTeam(1);
+ active=0;
+ ball={x:450,y:253,vx:0,vy:0,owner:null};
+ running=true;
+ keys={};
  matchStart=Date.now();
  $("timer").textContent="02:00";
- updateScore();lastTime=0;requestAnimationFrame(loop);
+ updateScore();
+ lastTime=0;
+ requestAnimationFrame(loop);
 }
-function updateScore(){$("score").textContent="ADAM "+scoreA+" - "+scoreB+" CPU"}
+
+function updateScore(){
+ $("score").textContent=accountName+" "+scoreA+" - "+scoreB+" CPU";
+}
+
 function updateTimer(){
  let elapsed=Math.floor((Date.now()-matchStart)/1000);
  let remaining=Math.max(0,matchDuration-elapsed);
@@ -395,35 +558,52 @@ function updateTimer(){
  $("timer").textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
  return remaining;
 }
+
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+
 function moveToward(p,x,y,speed){
  let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);
  if(d>2){p.x+=dx/d*speed;p.y+=dy/d*speed}
- p.x=clamp(p.x,25,W-25);p.y=clamp(p.y,25,H-25);
+ p.x=clamp(p.x,25,W-25);
+ p.y=clamp(p.y,25,H-25);
 }
+
 function activePlayer(){return playersA[active]}
+
 function updatePlayer(){
- let p=activePlayer();if(!p)return;
+ let p=activePlayer();
+ if(!p)return;
  let speed=sprinting?4.3:2.7;
  if(Date.now()<skillUntil)speed=4.8;
- if(keys.left)p.x-=speed;if(keys.right)p.x+=speed;
- if(keys.up)p.y-=speed;if(keys.down)p.y+=speed;
- p.x=clamp(p.x,25,W-25);p.y=clamp(p.y,25,H-25);
+ if(keys.left)p.x-=speed;
+ if(keys.right)p.x+=speed;
+ if(keys.up)p.y-=speed;
+ if(keys.down)p.y+=speed;
+ p.x=clamp(p.x,25,W-25);
+ p.y=clamp(p.y,25,H-25);
  if(ball.owner===p){ball.x=p.x+12;ball.y=p.y}
 }
+
 function aiTeam(team){
  team.forEach(p=>{
   if(p===activePlayer()&&p.team===0)return;
   let tx=p.homeX,ty=p.homeY,owner=ball.owner;
   if(owner===p){
-   tx=p.team===1?150:750;ty=253;
+   tx=p.team===1?150:750;
+   ty=253;
    moveToward(p,tx,ty,p.speed*(difficulty==="hard"?1.5:1.1));
-   ball.x=p.x+(p.team===1?-12:12);ball.y=p.y;return;
+   ball.x=p.x+(p.team===1?-12:12);
+   ball.y=p.y;
+   return;
   }
   if(owner){
-   if(p.team!==owner.team&&dist(p,owner)<260){tx=owner.x;ty=owner.y}
-   else if(p.team===owner.team){tx=p.homeX+(owner.x-p.homeX)*.22;ty=p.homeY+(owner.y-p.homeY)*.22}
+   if(p.team!==owner.team&&dist(p,owner)<260){
+    tx=owner.x;ty=owner.y;
+   }else if(p.team===owner.team){
+    tx=p.homeX+(owner.x-p.homeX)*.22;
+    ty=p.homeY+(owner.y-p.homeY)*.22;
+   }
   }else{
    const nearest=team.reduce((a,b)=>dist(a,ball)<dist(b,ball)?a:b);
    if(p===nearest){tx=ball.x;ty=ball.y}
@@ -431,13 +611,20 @@ function aiTeam(team){
   moveToward(p,tx,ty,p.speed);
  });
 }
+
 function updateBall(){
- if(ball.owner){ball.x=ball.owner.x+(ball.owner.team===0?12:-12);ball.y=ball.owner.y}
- else{
-  ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=.985;ball.vy*=.985;
+ if(ball.owner){
+  ball.x=ball.owner.x+(ball.owner.team===0?12:-12);
+  ball.y=ball.owner.y;
+ }else{
+  ball.x+=ball.vx;
+  ball.y+=ball.vy;
+  ball.vx*=.985;
+  ball.vy*=.985;
   if(ball.x<20||ball.x>W-20)ball.vx*=-.7;
   if(ball.y<20||ball.y>H-20)ball.vy*=-.7;
-  ball.x=clamp(ball.x,20,W-20);ball.y=clamp(ball.y,20,H-20);
+  ball.x=clamp(ball.x,20,W-20);
+  ball.y=clamp(ball.y,20,H-20);
   if(Math.abs(ball.vx)+Math.abs(ball.vy)<.3){
    const all=playersA.concat(playersB);
    const nearest=all.reduce((a,b)=>dist(a,ball)<dist(b,ball)?a:b);
@@ -449,17 +636,25 @@ function updateBall(){
   if(near.length)ball.owner=near[0];
  }
 }
+
 function cpuActions(){
- const carrier=ball.owner;if(!carrier||carrier.team!==1)return;
+ const carrier=ball.owner;
+ if(!carrier||carrier.team!==1)return;
  if(carrier.x<280&&Math.abs(carrier.y-H/2)<100){
-  ball.owner=null;ball.vx=-7;ball.vy=(H/2-carrier.y)*.035;
- }else moveToward(carrier,90,H/2,carrier.speed*.85);
+  ball.owner=null;
+  ball.vx=-7;
+  ball.vy=(H/2-carrier.y)*.035;
+ }else{
+  moveToward(carrier,90,H/2,carrier.speed*.85);
+ }
 }
 
+/* أزرار اللعب */
 function getBallHolderA(){
  if(ball.owner&&playersA.includes(ball.owner))return ball.owner;
  return null;
 }
+
 function passBall(){
  const holder=getBallHolderA();
  if(!holder){trySteal();return}
@@ -475,29 +670,40 @@ function passBall(){
  const target=mates[0];
  const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;
  ball.owner=null;
- ball.x=p.x+12;ball.y=p.y;
- ball.vx=dx/d*9;ball.vy=dy/d*9;
+ ball.x=p.x+12;
+ ball.y=p.y;
+ ball.vx=dx/d*9;
+ ball.vy=dy/d*9;
 }
+
 function shootBall(){
  let p=getBallHolderA();
  if(!p){trySteal();return}
  active=playersA.indexOf(p);
  ball.owner=null;
- ball.x=p.x+12;ball.y=p.y;
+ ball.x=p.x+12;
+ ball.y=p.y;
  const dx=W-p.x,dy=H/2-p.y,d=Math.hypot(dx,dy)||1;
  ball.vx=dx/d*13;
  ball.vy=dy/d*13;
 }
+
 function trySteal(){
- const p=activePlayer();if(!p)return;
+ const p=activePlayer();
+ if(!p)return;
  if(ball.owner&&ball.owner.team===1){
   if(dist(p,ball.owner)<75){
-   ball.owner=p;ball.vx=0;ball.vy=0;
+   ball.owner=p;
+   ball.vx=0;
+   ball.vy=0;
   }
  }else if(!ball.owner&&dist(p,ball)<45){
-  ball.owner=p;ball.vx=0;ball.vy=0;
+  ball.owner=p;
+  ball.vx=0;
+  ball.vy=0;
  }
 }
+
 function switchPlayer(){
  if(!playersA.length)return;
  let nearest=0,best=Infinity;
@@ -507,65 +713,129 @@ function switchPlayer(){
  });
  active=nearest;
 }
+
 function skillMove(){
- const p=activePlayer();if(!p)return;
+ const p=activePlayer();
+ if(!p)return;
  if(ball.owner!==p){trySteal();return}
  skillUntil=Date.now()+700;
  p.x=clamp(p.x+38,25,W-25);
  p.y=clamp(p.y+(H/2-p.y)*.12,25,H-25);
- ball.x=p.x+12;ball.y=p.y;
+ ball.x=p.x+12;
+ ball.y=p.y;
 }
 
 function checkGoal(){
- if(ball.x<25&&ball.y>190&&ball.y<316){scoreB++;resetAfterGoal();updateScore()}
- else if(ball.x>875&&ball.y>190&&ball.y<316){scoreA++;coins+=20;save();resetAfterGoal();updateScore()}
+ if(ball.x<25&&ball.y>190&&ball.y<316){
+  scoreB++;
+  resetAfterGoal();
+  updateScore();
+ }else if(ball.x>875&&ball.y>190&&ball.y<316){
+  scoreA++;
+  coins+=20;
+  save();
+  resetAfterGoal();
+  updateScore();
+ }
 }
+
 function resetAfterGoal(){
  ball={x:450,y:253,vx:0,vy:0,owner:null};
- playersA=makeTeam(0);playersB=makeTeam(1);active=0;
+ playersA=makeTeam(0);
+ playersB=makeTeam(1);
+ active=0;
 }
+
+/* رسم الملعب واللاعبين */
 function drawField(){
- ctx.clearRect(0,0,W,H);ctx.fillStyle="#258344";ctx.fillRect(0,0,W,H);
- for(let i=0;i<9;i++){ctx.fillStyle=i%2?"#278a49":"#237c40";ctx.fillRect(i*100,0,100,H)}
- ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(20,20,W-40,H-40);
- ctx.beginPath();ctx.moveTo(450,20);ctx.lineTo(450,H-20);ctx.stroke();
- ctx.beginPath();ctx.arc(450,253,65,0,Math.PI*2);ctx.stroke();
- ctx.strokeRect(20,145,115,216);ctx.strokeRect(765,145,115,216);
- ctx.strokeRect(20,200,45,106);ctx.strokeRect(835,200,45,106);
- ctx.fillStyle="#fff";ctx.fillRect(0,205,20,96);ctx.fillRect(880,205,20,96);
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="#258344";
+ ctx.fillRect(0,0,W,H);
+ for(let i=0;i<9;i++){
+  ctx.fillStyle=i%2?"#278a49":"#237c40";
+  ctx.fillRect(i*100,0,100,H);
+ }
+ ctx.strokeStyle="#fff";
+ ctx.lineWidth=3;
+ ctx.strokeRect(20,20,W-40,H-40);
+ ctx.beginPath();
+ ctx.moveTo(450,20);
+ ctx.lineTo(450,H-20);
+ ctx.stroke();
+ ctx.beginPath();
+ ctx.arc(450,253,65,0,Math.PI*2);
+ ctx.stroke();
+ ctx.strokeRect(20,145,115,216);
+ ctx.strokeRect(765,145,115,216);
+ ctx.strokeRect(20,200,45,106);
+ ctx.strokeRect(835,200,45,106);
+ ctx.fillStyle="#fff";
+ ctx.fillRect(0,205,20,96);
+ ctx.fillRect(880,205,20,96);
 }
+
 function drawPlayer(p,isActive){
- ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle="#0005";
- ctx.beginPath();ctx.ellipse(0,13,14,6,0,0,Math.PI*2);ctx.fill();
+ ctx.save();
+ ctx.translate(p.x,p.y);
+ ctx.fillStyle="#0005";
+ ctx.beginPath();
+ ctx.ellipse(0,13,14,6,0,0,Math.PI*2);
+ ctx.fill();
  ctx.fillStyle=p.team===0?"#f3f3f3":"#e33b35";
- ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=p.team===0?"#1677d2":"#222";ctx.fillRect(-9,7,18,10);
- ctx.fillStyle="#fff";ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillText(p.number,0,4);
- if(isActive){ctx.strokeStyle="#ffe34b";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,17,0,Math.PI*2);ctx.stroke()}
+ ctx.beginPath();
+ ctx.arc(0,0,12,0,Math.PI*2);
+ ctx.fill();
+ ctx.fillStyle=p.team===0?"#1677d2":"#222";
+ ctx.fillRect(-9,7,18,10);
+ ctx.fillStyle="#fff";
+ ctx.font="bold 10px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(p.number,0,4);
+ if(isActive){
+  ctx.strokeStyle="#ffe34b";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.arc(0,0,17,0,Math.PI*2);
+  ctx.stroke();
+ }
  ctx.restore();
 }
+
 function drawBall(){
- ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle="#111";ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle="#fff";
+ ctx.beginPath();
+ ctx.arc(ball.x,ball.y,7,0,Math.PI*2);
+ ctx.fill();
+ ctx.strokeStyle="#111";
+ ctx.lineWidth=2;
+ ctx.stroke();
 }
+
 function draw(){
- drawField();playersA.forEach((p,i)=>drawPlayer(p,i===active));
- playersB.forEach(p=>drawPlayer(p,false));drawBall();
+ drawField();
+ playersA.forEach((p,i)=>drawPlayer(p,i===active));
+ playersB.forEach(p=>drawPlayer(p,false));
+ drawBall();
 }
+
 function loop(time){
  if(!running)return;
-
  if(updateTimer()<=0){
   endMatch(true);
   return;
  }
-
  lastTime=time;
- updatePlayer();aiTeam(playersA);aiTeam(playersB);
- updateBall();cpuActions();checkGoal();draw();
+ updatePlayer();
+ aiTeam(playersA);
+ aiTeam(playersB);
+ updateBall();
+ cpuActions();
+ checkGoal();
+ draw();
  requestAnimationFrame(loop);
 }
 
+/* عصا التحكم */
 const joystick=$("joystick");
 const stick=$("stick");
 let joyActive=false;
@@ -583,14 +853,22 @@ function joystickMove(e){
  keys.up=dy<-10;
  keys.down=dy>10;
 }
+
 function joystickEnd(){
  joyActive=false;
- keys.left=false;keys.right=false;keys.up=false;keys.down=false;
- stick.style.left="35px";stick.style.top="35px";
+ keys.left=false;
+ keys.right=false;
+ keys.up=false;
+ keys.down=false;
+ stick.style.left="35px";
+ stick.style.top="35px";
 }
+
 joystick.addEventListener("pointerdown",e=>{
- e.preventDefault();joyActive=true;
- joystick.setPointerCapture(e.pointerId);joystickMove(e);
+ e.preventDefault();
+ joyActive=true;
+ joystick.setPointerCapture(e.pointerId);
+ joystickMove(e);
 });
 joystick.addEventListener("pointermove",e=>{
  if(joyActive)joystickMove(e);
@@ -600,7 +878,8 @@ joystick.addEventListener("pointercancel",joystickEnd);
 
 function connectButton(id,action){
  $(id).addEventListener("pointerdown",e=>{
-  e.preventDefault();action();
+  e.preventDefault();
+  action();
  });
 }
 connectButton("passBtn",passBall);
@@ -611,7 +890,8 @@ connectButton("skillBtn",skillMove);
 
 const sprintBtn=$("sprintBtn");
 sprintBtn.addEventListener("pointerdown",e=>{
- e.preventDefault();sprinting=true;
+ e.preventDefault();
+ sprinting=true;
 });
 function stopSprint(){sprinting=false}
 sprintBtn.addEventListener("pointerup",stopSprint);
@@ -619,22 +899,34 @@ sprintBtn.addEventListener("pointercancel",stopSprint);
 sprintBtn.addEventListener("lostpointercapture",stopSprint);
 sprintBtn.addEventListener("pointerleave",stopSprint);
 
+/* المستوى والمكافآت */
 function addXP(amount){
  xp+=amount;
- while(xp>=100){xp-=100;level++;coins+=100;alert("مبروك! وصلت للمستوى "+level+" وحصلت على 100 كوينز")}
+ while(xp>=100){
+  xp-=100;
+  level++;
+  coins+=100;
+  alert("مبروك! وصلت للمستوى "+level+" وحصلت على 100 كوينز");
+ }
  save();
 }
+
 function endMatch(reward){
  if(!running)return;
  running=false;
  sprinting=false;
  keys={};
  if(reward){
-  coins+=50;addXP(50);
+  coins+=50;
+  addXP(50);
   alert("انتهت المباراة! النتيجة: "+scoreA+" - "+scoreB+" — حصلت على 50 كوينز و50 XP");
- }else alert("تم إنهاء المباراة");
- save();goHome();
+ }else{
+  alert("تم إنهاء المباراة");
+ }
+ save();
+ goHome();
 }
+
 drawField();
 </script>
 </body>
