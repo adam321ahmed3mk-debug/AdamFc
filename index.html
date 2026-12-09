@@ -1,143 +1,67 @@
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ADAM FC 3D</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADAM FC</title>
 <style>
-body{margin:0;overflow:hidden;background:#174d27;font-family:Arial;color:white}
-canvas{display:block}
-#top{position:fixed;top:12px;width:100%;text-align:center;font-size:25px;font-weight:bold}
-#score{font-size:19px}
-#controls{position:fixed;bottom:18px;left:12px;right:12px;display:flex;justify-content:space-between}
-button{background:#102bdb;color:white;border:2px solid white;border-radius:12px;padding:15px;font-size:17px;touch-action:none}
-#move{display:grid;grid-template-columns:55px 55px 55px;gap:5px}
-#move button{padding:10px}
-#start{position:fixed;inset:0;background:#061b0de8;display:flex;align-items:center;justify-content:center;text-align:center}
-#start div{background:#153d26;padding:28px;border-radius:20px}
-#start h1{font-size:38px;color:#62ff91}
-</style>
-</head>
+:root{--bg:#07130f;--panel:#10251c;--panel2:#173528;--green:#45e08a;--gold:#ffd66b;--muted:#a8c0b2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1b5638 0,#07130f 48%);color:#f4fff8;font-family:system-ui,Tahoma,Arial}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 5%;border-bottom:1px solid #31513f;background:#081710cc;position:sticky;top:0;z-index:2}
+.logo{font-weight:1000;font-size:25px;letter-spacing:1px;color:var(--green)}.coins{background:#26351c;border:1px solid #8d9e38;border-radius:22px;padding:8px 14px;color:var(--gold);font-weight:bold}
+main{max-width:1100px;margin:auto;padding:22px 16px}.hero{background:linear-gradient(115deg,#174b32,#0c2118 65%);border:1px solid #2c6546;border-radius:22px;padding:25px;margin-bottom:20px;display:flex;justify-content:space-between;gap:12px;align-items:center}.hero h1{font-size:clamp(28px,5vw,48px);margin:0 0 6px}.hero p{color:#c2d9cb;margin:0}.hero .ball{font-size:65px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab,button{border:0;border-radius:12px;padding:11px 16px;background:#203b2c;color:white;font-weight:800;cursor:pointer}.tab.active,button.primary{background:var(--green);color:#062013}.tab:hover,button:hover{filter:brightness(1.12)}section{display:none}section.active{display:block}.panel{background:#10251c;border:1px solid #254b36;border-radius:18px;padding:18px;margin-bottom:16px}.panel h2{margin:0 0 14px}.modes,.players,.squad{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.mode{background:linear-gradient(145deg,#1b4932,#10251c);border:1px solid #3b7654;border-radius:15px;padding:18px;text-align:center}.mode b{display:block;font-size:25px;color:var(--green);margin-bottom:5px}
+.card{min-height:205px;border-radius:15px;padding:12px;color:#142018;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 18px #0006;position:relative;overflow:hidden}
+.card.gold{background:linear-gradient(145deg,#fff2ad,#c99c43)}.card.icon{background:linear-gradient(145deg,#fff7d0,#d6b76a)}.card.hero{background:linear-gradient(145deg,#d6a4ff,#7047a8);color:#fff}.card.silver{background:linear-gradient(145deg,#f1f4f4,#89989c)}
+.card .rating{font-size:30px;font-weight:1000}.card .name{font-size:19px;font-weight:1000}.card .type{font-size:11px;font-weight:900;letter-spacing:1px}.card .stats{font-size:12px;font-weight:800;line-height:1.6}.card button{background:#142a1d;color:#fff;padding:8px;margin-top:7px}
+.playerbox{background:#183629;border:1px solid #315a42;border-radius:16px;padding:10px}.playerbox .card{min-height:170px}.playerbox p{margin:8px 0 0;color:#d3e8da;font-size:13px}
+.pitch{height:330px;border:3px solid #d9f5df;border-radius:12px;background:repeating-linear-gradient(90deg,#176b3b 0 12.5%,#1b7742 12.5% 25%);position:relative;overflow:hidden}
+.pitch:before{content:"";position:absolute;left:50%;top:0;height:100%;border-left:2px solid #d9f5df}.pitch:after{content:"";position:absolute;left:40%;top:35%;width:20%;height:30%;border:2px solid #d9f5df;border-radius:50%}
+.dot{position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;border:2px solid #10251c;box-shadow:0 2px 5px #0008}.dot.red{background:#ff6767}
+.small{color:var(--muted);font-size:13px}.notice{background:#2b2817;border:1px solid #74632b;color:#ffe6a0;border-radius:12px;padding:12px;margin-top:14px;font-size:13px}
+@media(max-width:550px){header{padding:12px}.hero{padding:18px}.hero .ball{font-size:42px}.panel{padding:13px}}
+</style></head>
 <body>
-<div id="top">ADAM FC 3D<div id="score">0 - 0</div></div>
-<div id="controls">
-<div id="move">
-<button></button><button id="up">▲</button><button></button>
-<button id="left">◀</button><button id="down">▼</button><button id="right">▶</button>
-</div>
-<div><button id="pass">تمرير</button><button id="shoot">تسديد</button></div>
-</div>
-<div id="start"><div><h1>ADAM FC</h1><p>كرة القدم ثلاثية الأبعاد</p><button id="begin">ابدأ المباراة</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<header><div class="logo">⚽ ADAM FC</div><div class="coins">🪙 <span id="coins">1500</span> Coins</div></header>
+<main>
+<div class="hero"><div><h1>ابنِ فريق أحلامك</h1><p>ابدأ بتشكيلة Silver، العب واجمع Coins واشترِ نجومك.</p></div><div class="ball">🏆</div></div>
+<nav>
+<button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="squad">فريقي</button><button class="tab" data-tab="market">سوق اللاعبين</button><button class="tab" data-tab="match">المباريات</button>
+</nav>
+<section id="home" class="active">
+<div class="panel"><h2>اختر نمط المباراة</h2><div class="modes">
+<div class="mode"><b>2 ضد 2</b><span class="small">مباراة سريعة</span></div><div class="mode"><b>5 ضد 5</b><span class="small">ملعب متوسط</span></div><div class="mode"><b>11 ضد 11</b><span class="small">مباراة كاملة</span></div>
+</div><p class="small">اختار النمط من صفحة المباريات لبدء تجربة الملعب.</p><button class="primary" onclick="show('match')">العب الآن</button></div>
+<div class="panel"><h2>نظام اللعبة</h2><p>كل لاعب يبدأ بفريق Silver. اجمع Coins من المباريات واشترِ لاعبين Gold وIcon وHero من السوق.</p></div>
+</section>
+<section id="squad">
+<div class="panel"><h2>تشكيلتي – Silver</h2><p class="small">دي تشكيلة البداية. تقدر تستبدل الخانات بلاعبين تشتريهم من السوق في التحديثات القادمة.</p><div class="squad" id="squadCards"></div></div>
+</section>
+<section id="market">
+<div class="panel"><h2>سوق اللاعبين</h2><p class="small">عروض تجريبية — الأسعار والكوينات للتجربة داخل النموذج.</p><div class="players" id="marketCards"></div></div>
+</section>
+<section id="match">
+<div class="panel"><h2>اختيار المباراة</h2><div class="modes"><button onclick="startMatch(2)">2 ضد 2</button><button onclick="startMatch(5)">5 ضد 5</button><button onclick="startMatch(11)">11 ضد 11</button></div><p id="matchTitle" class="small">اختار عدد اللاعبين.</p><div class="pitch" id="pitch"></div><p class="small">نموذج ملعب تجريبي لعرض الفكرة، وليس مباراة أونلاين فعلية.</p><button class="primary" onclick="finishMatch()">إنهاء المباراة + مكافأة تجريبية</button></div>
+</section>
+<div class="notice">تنبيه: دي نسخة أولية لواجهة ADAM FC ونظام الفريق والسوق والملعب. ليست بمستوى FIFA بعد، ولا تحتوي حاليًا على لعب أونلاين حقيقي أو تحكم كامل باللاعبين. الأونلاين يحتاج سيرفر وبرمجة إضافية.</div>
+</main>
 <script>
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x335533,2));
-const light=new THREE.DirectionalLight(0xffffff,2);
-light.position.set(-5,15,8);scene.add(light);
-const green=new THREE.MeshStandardMaterial({color:0x168238});
-const white=new THREE.MeshStandardMaterial({color:0xffffff});
-const blue=new THREE.MeshStandardMaterial({color:0x176bff});
-const red=new THREE.MeshStandardMaterial({color:0xe52b35});
-const black=new THREE.MeshStandardMaterial({color:0x171717});
-const skin=new THREE.MeshStandardMaterial({color:0xd9a47d});
-function block(w,h,d,m,x,y,z){
-let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
-o.position.set(x,y,z);scene.add(o);return o;
-}
-block(30,.1,46,green,0,0,0);
-for(let z=-20;z<22;z+=10){
-block(30,.02,5.7,new THREE.MeshStandardMaterial({color:z%20?0x218d3d:0x197b35}),0,.06,z);
-}
-function mark(x1,z1,x2,z2){
-let dx=x2-x1,dz=z2-z1;
-let o=block(.12,.04,Math.hypot(dx,dz),white,(x1+x2)/2,.12,(z1+z2)/2);
-o.rotation.y=Math.atan2(dx,dz);
-}
-mark(-15,-23,15,-23);mark(-15,23,15,23);
-mark(-15,-23,-15,23);mark(15,-23,15,23);
-mark(-15,0,15,0);
-let circle=new THREE.Mesh(new THREE.RingGeometry(4.7,4.85,60),white);
-circle.rotation.x=-Math.PI/2;circle.position.y=.13;scene.add(circle);
-for(let z of [-23,23]){
-block(7,2.5,.3,white,0,1.3,z);
-block(.3,2.5,3,white,-3.5,1.3,z);
-block(.3,2.5,3,white,3.5,1.3,z);
-}
-function player(x,z,shirt){
-let g=new THREE.Group();
-let body=new THREE.Mesh(new THREE.CylinderGeometry(.4,.48,1,12),shirt);
-body.position.y=1;g.add(body);
-let head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,12),skin);
-head.position.y=1.7;g.add(head);
-let a=block(.17,.6,.18,black,-.18,.3,0);
-let b=block(.17,.6,.18,black,.18,.3,0);
-a.position.y=.3;b.position.y=.3;g.add(a,b);
-g.position.set(x,0,z);scene.add(g);return g;
-}
-const hero=player(0,10,blue);
-const teammates=[player(-5,4,blue),player(5,2,blue)];
-const enemies=[player(-5,-8,red),player(5,-8,red),player(0,-15,red)];
-const ball=new THREE.Mesh(new THREE.SphereGeometry(.35,20,16),white);
-ball.position.set(0,.4,8.7);scene.add(ball);
-let keys={},vx=0,vz=0,go=false,score=0;
-['up','down','left','right'].forEach(k=>{
-let b=document.getElementById(k);
-b.onpointerdown=e=>{e.preventDefault();keys[k]=true};
-b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[k]=false;
-});
-function kick(power){
-let dx=ball.position.x-hero.position.x;
-let dz=ball.position.z-hero.position.z;
-if(Math.hypot(dx,dz)<2.5){vx=dx*.1;vz=-power;}
-}
-document.getElementById('shoot').onclick=()=>kick(.65);
-document.getElementById('pass').onclick=()=>kick(.3);
-document.getElementById('begin').onclick=()=>{
-go=true;document.getElementById('start').style.display='none';
-};
-function reset(){ball.position.set(0,.4,8.7);vx=vz=0;hero.position.set(0,0,10);}
-function animate(){
-requestAnimationFrame(animate);
-if(go){
-let dx=(keys.right?1:0)-(keys.left?1:0);
-let dz=(keys.down?1:0)-(keys.up?1:0);
-hero.position.x=Math.max(-14,Math.min(14,hero.position.x+dx*.14));
-hero.position.z=Math.max(-21,Math.min(21,hero.position.z+dz*.14));
-if(Math.hypot(ball.position.x-hero.position.x,ball.position.z-hero.position.z)<1.2){
-ball.position.x+=(hero.position.x-ball.position.x)*.04;
-ball.position.z+=(hero.position.z+1-ball.position.z)*.04;
-}
-ball.position.x+=vx;ball.position.z+=vz;
-vx*=.985;vz*=.985;
-if(Math.abs(ball.position.x)>14)vx=-vx;
-if(ball.position.z<-23){
-if(Math.abs(ball.position.x)<3.5){
-score++;document.getElementById('score').textContent=score+' - 0';
-}
-reset();
-}
-if(ball.position.z>23)reset();
-enemies.forEach((p,i)=>{
-p.position.x+=(ball.position.x+(i-1)*3-p.position.x)*.004;
-p.position.z+=(-10-p.position.z)*.003;
-});
-}
-camera.position.set(hero.position.x*.5,13,hero.position.z+15);
-camera.lookAt(hero.position.x,0,hero.position.z-4);
-renderer.render(scene,camera);
-}
-animate();
-onresize=()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
-};
-</script>
-</body>
-</html>
+let coins=1500, owned=[];
+const starters=[["حارس Silver",75],["مدافع Silver",74],["مدافع Silver",74],["وسط Silver",75],["وسط Silver",74],["مهاجم Silver",76]];
+const players=[
+{name:"Cristiano Ronaldo",rating:99,type:"GOLD",kind:"gold",price:9000,stats:"PAC 92 • SHO 99 • PAS 88"},
+{name:"Lionel Messi",rating:99,type:"GOLD",kind:"gold",price:9000,stats:"PAC 93 • SHO 98 • PAS 99"},
+{name:"Legend Icon",rating:98,type:"ICON",kind:"icon",price:15000,stats:"أسطورة • مهارات مميزة"},
+{name:"Football Hero",rating:96,type:"HERO",kind:"hero",price:11000,stats:"بطل • أداء استثنائي"},
+{name:"Kylian Mbappé",rating:98,type:"GOLD",kind:"gold",price:8500,stats:"PAC 99 • SHO 96 • PAS 90"},
+{name:"Kevin De Bruyne",rating:97,type:"GOLD",kind:"gold",price:7000,stats:"PAC 82 • SHO 91 • PAS 99"}
+];
+function show(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id))}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function card(p,buttonText,onclick){return `<div class="card ${p.kind}"><div><div class="type">${p.type}</div><div class="rating">${p.rating}</div><div class="name">${p.name}</div></div><div><div class="stats">${p.stats||"PAC 76 • SHO 74 • PAS 73"}</div>${buttonText?`<button onclick="${onclick}">${buttonText}</button>`:""}</div></div>`}
+function render(){document.getElementById("coins").textContent=coins.toLocaleString();document.getElementById("marketCards").innerHTML=players.map((p,i)=>`<div class="playerbox">${card(p,"شراء 🪙 "+p.price,`buy(${i})`)}<p>السعر: ${p.price.toLocaleString()} Coins</p></div>`).join("");document.getElementById("squadCards").innerHTML=[...starters.map(p=>({name:p[0],rating:p[1],type:"SILVER",kind:"silver",stats:"PAC 75 • SHO 74 • PAS 73"})),...owned].map(p=>`<div class="playerbox">${card(p)}</div>`).join("")}
+function buy(i){let p=players[i];if(owned.includes(p)){alert("اللاعب موجود بالفعل في تشكيلتك.");return}if(coins<p.price){alert("Coins غير كافية. العب مباريات واجمع كوينات أكثر.");return}coins-=p.price;owned.push(p);render();alert("تم شراء "+p.name+" وإضافته إلى فريقك!")}
+function startMatch(n){show("match");document.getElementById("matchTitle").textContent="تم اختيار مباراة "+n+" ضد "+n+" — ملعب تجريبي";let pitch=document.getElementById("pitch");pitch.innerHTML="";let count=n===2?2:n===5?5:11;for(let i=0;i<count;i++){let a=document.createElement("i");a.className="dot";a.style.left=(8+(i%4)*10)+"%";a.style.top=(10+Math.floor(i/4)*25)+"%";pitch.appendChild(a);let b=document.createElement("i");b.className="dot red";b.style.left=(62+(i%4)*9)+"%";b.style.top=(10+Math.floor(i/4)*25)+"%";pitch.appendChild(b)}}
+function finishMatch(){coins+=250;render();alert("مبروك! حصلت على 250 Coins تجريبية.");}
+render();
+</script></body></html>
