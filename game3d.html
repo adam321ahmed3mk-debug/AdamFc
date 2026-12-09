@@ -8,320 +8,396 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#07130f;color:white;font-family:Arial;text-align:center}
-header{padding:15px;background:#10251c;color:#45e08a;font-size:25px;font-weight:bold}
-button,select{border:0;border-radius:10px;padding:12px;margin:5px;font-weight:bold;font-size:15px}
-button{background:#45e08a;color:#092016}
-select{background:#fff;color:#10251c}
-.panel{background:#173528;margin:12px auto;padding:15px;border-radius:14px;max-width:500px}
-.hidden{display:none!important}
-#coins{color:#ffd95b;font-size:20px;font-weight:bold}
-#game{width:100%;height:65vh;background:#267d3b;display:block;touch-action:none}
-#hud{padding:10px;background:#10251c;font-size:20px}
-.controls{display:flex;justify-content:space-around;align-items:center;padding:8px}
-.pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}
-.pad button{width:48px;height:48px;padding:0}
-.actions button{width:65px;height:55px}
-#message{color:#ffe27b;min-height:25px}
-.playerCard{display:inline-block;background:#244c39;border:1px solid #6b9c78;border-radius:10px;padding:12px;margin:5px;min-width:125px}
+header{padding:10px;background:#10251c;color:#45e08a;font-size:24px;font-weight:bold}
+#score{font-size:22px;padding:8px}
+#game{width:98vw;height:58vh;min-height:300px;display:block;margin:auto;border:3px solid white;border-radius:8px;background:#168344;touch-action:none}
+.controls{display:flex;justify-content:space-around;align-items:center;gap:10px;padding:10px;flex-wrap:wrap}
+#stick{width:110px;height:110px;border-radius:50%;background:#234c37;position:relative;touch-action:none}
+#knob{width:40px;height:40px;background:#45e08a;border-radius:50%;position:absolute;left:35px;top:35px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+button,select{background:#173528;color:white;border:2px solid #45e08a;border-radius:12px;padding:12px;font-weight:bold}
 </style>
 </head>
 <body>
 <header>⚽ ADAM FC</header>
-
-<div id="menu">
- <div class="panel">
-  <h2>🏆 القائمة الرئيسية</h2>
-  <div id="coins">🪙 500 كوينز</div>
-  <p>اختر عدد اللاعبين</p>
-  <select id="mode">
-   <option value="2">2 ضد 2</option>
-   <option value="5">5 ضد 5</option>
-   <option value="11" selected>11 ضد 11</option>
-  </select>
-  <p>مستوى الصعوبة</p>
-  <select id="difficulty">
-   <option value="easy">سهل</option>
-   <option value="normal" selected>متوسط</option>
-   <option value="hard">صعب</option>
-   <option value="legend">أسطوري</option>
-  </select>
-  <br>
-  <button onclick="startGame()">⚽ ابدأ المباراة</button>
-  <button onclick="openStore()">🛒 متجر اللاعبين</button>
-  <button onclick="openSquad()">👕 تشكيلتي</button>
- </div>
+<div id="score">ADAM 0 - 0 CPU</div>
+<select id="mode" onchange="newGame()">
+<option value="2">2 ضد 2</option>
+<option value="5">5 ضد 5</option>
+<option value="11" selected>11 ضد 11</option>
+</select>
+<canvas id="game"></canvas>
+<div class="controls">
+<div id="stick"><div id="knob"></div></div>
+<div class="actions">
+<button onclick="passBall()">PASS</button>
+<button onclick="shoot()">SHOOT</button>
+<button id="sprint">SPRINT</button>
+<button onclick="switchPlayer()">SWITCH</button>
+<button onclick="tackle()">TACKLE</button>
+<button onclick="skill()">SKILL</button>
 </div>
-
-<div id="store" class="hidden">
- <div class="panel">
-  <h2>🛒 متجر اللاعبين</h2>
-  <div id="storePlayers"></div>
-  <button onclick="closePanels()">رجوع</button>
- </div>
-</div>
-
-<div id="squad" class="hidden">
- <div class="panel">
-  <h2>👕 تشكيلتي</h2>
-  <div id="squadPlayers"></div>
-  <button onclick="closePanels()">رجوع</button>
- </div>
-</div>
-
-<div id="match" class="hidden">
- <div id="hud">ADAM 0 - 0 CPU</div>
- <div id="message">ابدأ اللعب!</div>
- <canvas id="game"></canvas>
- <div class="controls">
-  <div class="pad">
-   <span></span><button data-key="up">⬆</button><span></span>
-   <button data-key="left">⬅</button>
-   <button data-key="down">⬇</button>
-   <button data-key="right">➡</button>
-  </div>
-  <div class="actions">
-   <button onclick="switchPlayer()">SWITCH</button>
-   <button onclick="passBall()">تمريرة</button>
-   <button onclick="shootBall()">تسديد</button>
-  </div>
- </div>
- <button onclick="finishMatch(false)">إنهاء المباراة</button>
 </div>
 
 <script>
-const $=id=>document.getElementById(id);
-let coins=Number(localStorage.getItem("adamCoins")||500);
-let owned=JSON.parse(localStorage.getItem("adamOwned")||'["Adam"]');
-let keys={};
-let players=[],opponents=[],ball={x:0,y:0,vx:0,vy:0};
-let active=0,score=0,against=0,playing=false;
-let difficulty="normal",teamSize=11,frame=0;
-const canvas=$("game"),ctx=canvas.getContext("2d");
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
 
-const market=[
- {name:"Adam",price:0,power:5},
- {name:"Striker",price:150,power:7},
- {name:"Fast Star",price:250,power:9},
- {name:"Legend",price:500,power:12},
- {name:"Super Legend",price:900,power:15}
-];
-
-function save(){
- localStorage.setItem("adamCoins",coins);
- localStorage.setItem("adamOwned",JSON.stringify(owned));
- updateCoins();
-}
-function updateCoins(){
- $("coins").textContent="🪙 "+coins+" كوينز";
-}
-updateCoins();
-
-function closePanels(){
- $("store").classList.add("hidden");
- $("squad").classList.add("hidden");
- $("menu").classList.remove("hidden");
-}
-function openStore(){
- $("menu").classList.add("hidden");
- $("store").classList.remove("hidden");
- $("storePlayers").innerHTML="";
- market.forEach(p=>{
-  let have=owned.includes(p.name);
-  let d=document.createElement("div");
-  d.className="playerCard";
-  d.innerHTML="<h3>"+p.name+"</h3><p>القوة: "+p.power+"</p><p>🪙 "+p.price+"</p>";
-  let b=document.createElement("button");
-  b.textContent=have?"تم الشراء":"شراء";
-  b.disabled=have;
-  b.onclick=()=>{
-   if(coins<p.price){alert("الكوينز غير كافية");return}
-   coins-=p.price;owned.push(p.name);save();openStore();
-  };
-  d.appendChild(b);$("storePlayers").appendChild(d);
- });
-}
-function openSquad(){
- $("menu").classList.add("hidden");
- $("squad").classList.remove("hidden");
- $("squadPlayers").innerHTML=owned.map(n=>'<div class="playerCard">⚽ '+n+'</div>').join("");
-}
+const FIELD_W=1800,FIELD_H=1000;
+let W=900,H=500,camX=0,camY=0;
+let home=[],away=[],ball,active=0;
+let scoreA=0,scoreB=0;
+let joyX=0,joyY=0,sprinting=false;
+let lastTime=0;
 
 function resize(){
- let r=canvas.getBoundingClientRect();
- canvas.width=r.width*devicePixelRatio;
- canvas.height=r.height*devicePixelRatio;
- ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ canvas.width=canvas.clientWidth;
+ canvas.height=canvas.clientHeight;
+ W=canvas.width;H=canvas.height;
 }
 window.addEventListener("resize",resize);
+resize();
 
-function startGame(){
- teamSize=Number($("mode").value);
- difficulty=$("difficulty").value;
- $("menu").classList.add("hidden");
- $("store").classList.add("hidden");
- $("squad").classList.add("hidden");
- $("match").classList.remove("hidden");
- score=0;against=0;active=0;frame=0;
- players=[];opponents=[];
- let w=canvas.clientWidth,h=canvas.clientHeight;
- for(let i=0;i<teamSize;i++){
-  let x=w/2+(i%3-1)*Math.min(75,w/5);
-  let y=h*.75-Math.floor(i/3)*35;
-  players.push({x,y,homeX:x,homeY:y,speed:2.5,number:i+1});
-  opponents.push({x:w/2+(i%3-1)*Math.min(75,w/5),
-   y:h*.25+Math.floor(i/3)*35,homeX:w/2,homeY:h*.25,
-   number:i+1});
- }
- ball={x:w/2,y:h/2,vx:0,vy:0};
- playing=true;resize();loop();
-}
-function switchPlayer(){
- if(!playing)return;
- active=(active+1)%players.length;
- $("message").textContent="التحكم مع اللاعب رقم "+players[active].number;
-}
-function passBall(){
- if(!playing)return;
- let p=players[active];
- if(Math.hypot(p.x-ball.x,p.y-ball.y)<65){
-  let mate=players[(active+1)%players.length];
-  let dx=mate.x-ball.x,dy=mate.y-ball.y;
-  let d=Math.hypot(dx,dy)||1;
-  ball.vx=dx/d*7;ball.vy=dy/d*7;
-  $("message").textContent="تمريرة!";
- }else $("message").textContent="اقترب من الكرة أولاً";
-}
-function shootBall(){
- if(!playing)return;
- let p=players[active];
- if(Math.hypot(p.x-ball.x,p.y-ball.y)<75){
-  ball.vx=(canvas.clientWidth/2-ball.x)*.025;
-  ball.vy=-10;
-  $("message").textContent="تسديدة قوية!";
- }else $("message").textContent="اقترب من الكرة أولاً";
-}
-function finishMatch(won){
- if(!playing)return;
- playing=false;
- let reward=won?100:30;
- coins+=reward;save();
- $("message").textContent="انتهت المباراة! حصلت على "+reward+" كوينز";
- $("match").classList.add("hidden");
- $("menu").classList.remove("hidden");
-}
-function moveToward(p,x,y,speed){
- let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);
- if(d>2){p.x+=dx/d*speed;p.y+=dy/d*speed}
-}
-function drawField(w,h){
- ctx.fillStyle="#23783b";ctx.fillRect(0,0,w,h);
- for(let i=0;i<8;i++){
-  ctx.fillStyle=i%2?"#2d8744":"#267d3b";
-  ctx.fillRect(0,i*h/8,w,h/8);
- }
- ctx.strokeStyle="white";ctx.lineWidth=2;
- ctx.strokeRect(8,8,w-16,h-16);
- ctx.beginPath();ctx.moveTo(8,h/2);ctx.lineTo(w-8,h/2);ctx.stroke();
- ctx.beginPath();ctx.arc(w/2,h/2,Math.min(w,h)*.12,0,Math.PI*2);ctx.stroke();
- ctx.strokeRect(w*.25,8,w*.5,h*.16);
- ctx.strokeRect(w*.25,h*.84,w*.5,h*.16);
-}
-function drawPlayer(p,color,selected){
- ctx.fillStyle="rgba(0,0,0,.25)";
- ctx.beginPath();ctx.ellipse(p.x,p.y+10,13,6,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=color;
- ctx.beginPath();ctx.arc(p.x,p.y,12,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="white";ctx.font="bold 11px Arial";
- ctx.textAlign="center";ctx.fillText(p.number,p.x,p.y+4);
- if(selected){
-  ctx.strokeStyle="#ffe45c";ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(p.x,p.y,17,0,Math.PI*2);ctx.stroke();
- }
-}
-function loop(){
- if(!playing)return;
- requestAnimationFrame(loop);
- let w=canvas.clientWidth,h=canvas.clientHeight;
- let p=players[active];
- let speed=p.speed;
- if(keys.up)p.y-=speed;
- if(keys.down)p.y+=speed;
- if(keys.left)p.x-=speed;
- if(keys.right)p.x+=speed;
- p.x=Math.max(15,Math.min(w-15,p.x));
- p.y=Math.max(15,Math.min(h-15,p.y));
-
- // teammates follow their positions and move toward the ball
- players.forEach((m,i)=>{
-  if(i!==active){
-   let tx=m.homeX+(ball.x-w/2)*.15;
-   let ty=m.homeY+(ball.y-h/2)*.12;
-   moveToward(m,tx,ty,1.15);
-  }
+function makeTeam(n,side){
+ let positions={
+  2:[[.10,.5],[.32,.5]],
+  5:[[.06,.5],[.22,.25],[.22,.75],[.40,.35],[.40,.65]],
+  11:[
+   [.045,.5],
+   [.17,.18],[.17,.39],[.17,.61],[.17,.82],
+   [.36,.2],[.36,.4],[.36,.6],[.36,.8],
+   [.57,.35],[.57,.65]
+  ]
+ };
+ return positions[n].map((v,i)=>{
+  let x=v[0]*FIELD_W;
+  if(side===1)x=FIELD_W-x;
+  let role=n===2?(i===0?"GK":"ATT"):
+   (i===0?"GK":i<=4?"DEF":i<=8?"MID":"ATT");
+  return {
+   x,y:v[1]*FIELD_H,
+   homeX:x,homeY:v[1]*FIELD_H,
+   role,side,speed:side===0?190:175,
+   cooldown:0
+  };
  });
- // CPU behavior changes with difficulty
- let aiSpeed={easy:0.8,normal:1.25,hard:1.8,legend:2.3}[difficulty];
- opponents.forEach((o,i)=>{
-  if(i===0||Math.hypot(ball.x-o.x,ball.y-o.y)<170){
-   moveToward(o,ball.x,ball.y,aiSpeed);
+}
+
+function newGame(){
+ let n=Number(document.getElementById("mode").value);
+ home=makeTeam(n,0);
+ away=makeTeam(n,1);
+ active=Math.min(1,home.length-1);
+ ball={x:FIELD_W/2,y:FIELD_H/2,vx:0,vy:0,owner:null};
+}
+newGame();
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+
+function moveTo(p,x,y,speed,dt){
+ let dx=x-p.x,dy=y-p.y;
+ let d=Math.hypot(dx,dy);
+ if(d>2){
+  let step=Math.min(d,speed*dt);
+  p.x+=dx/d*step;
+  p.y+=dy/d*step;
+ }
+ p.x=clamp(p.x,15,FIELD_W-15);
+ p.y=clamp(p.y,15,FIELD_H-15);
+}
+
+function closest(team,target){
+ return team.reduce((best,p)=>distance(p,target)<distance(best,target)?p:best,team[0]);
+}
+
+function teamAI(team,opponents,side,dt){
+ let attacking=ball.owner && ball.owner.side===side;
+ let enemyHasBall=ball.owner && ball.owner.side!==side;
+ let pressPlayer=enemyHasBall?closest(team,ball.owner):null;
+
+ team.forEach((p,i)=>{
+  let dir=side===0?1:-1;
+  let shift=(ball.x-FIELD_W/2)*.18;
+  let tx=p.homeX+shift;
+  let ty=p.homeY+(ball.y-FIELD_H/2)*.12;
+
+  if(p.role==="GK"){
+   tx=side===0?65:FIELD_W-65;
+   ty=clamp(ball.y,FIELD_H*.35,FIELD_H*.65);
+  }
+
+  if(p.role==="DEF"){
+   tx+=attacking?dir*55:0;
+  }
+  if(p.role==="MID"){
+   tx+=attacking?dir*130:0;
+  }
+  if(p.role==="ATT"){
+   tx+=attacking?dir*190:-dir*35;
+  }
+
+  // لاعب واحد يضغط على حامل الكرة
+  if(pressPlayer===p){
+   tx=ball.owner.x;
+   ty=ball.owner.y;
+  }
+
+  // لاعب يساند الضغط ويغلق طريق التمرير
+  if(enemyHasBall && pressPlayer!==p && p.role!=="GK"){
+   let d=distance(p,ball.owner);
+   if(d<250 && p.role==="DEF"){
+    tx=ball.owner.x+dir*65;
+    ty=ball.owner.y+(i%2===0?75:-75);
+   }
+  }
+
+  // اللاعب الأقرب يحاول قطع الكرة
+  if(!ball.owner && p.role!=="GK"){
+   let nearest=closest(team,ball);
+   if(nearest===p){tx=ball.x;ty=ball.y;}
+  }
+
+  // حركة اللاعب المختار يتحكم فيها المستخدم
+  if(side===0 && i===active){
+   p.x+=joyX*(sprinting?300:220)*dt;
+   p.y+=joyY*(sprinting?300:220)*dt;
+   p.x=clamp(p.x,15,FIELD_W-15);
+   p.y=clamp(p.y,15,FIELD_H-15);
   }else{
-   moveToward(o,o.homeX,o.homeY,.6);
+   moveTo(p,tx,ty,p.speed,dt);
   }
  });
- // ball movement
- ball.x+=ball.vx;ball.y+=ball.vy;
- ball.vx*=.985;ball.vy*=.985;
- // player touches ball
- if(Math.hypot(p.x-ball.x,p.y-ball.y)<23){
-  ball.x+=(p.x-ball.x)*.12;
-  ball.y+=(p.y-ball.y)*.12;
- }
- opponents.forEach(o=>{
-  if(Math.hypot(o.x-ball.x,o.y-ball.y)<19){
-   ball.vy+=2.3;
-   ball.vx+=(w/2-ball.x)*.015;
+}
+
+function getBall(){
+ if(ball.owner){
+  let p=ball.owner;
+  ball.x=p.x+(p.side===0?17:-17);
+  ball.y=p.y;
+  ball.vx=0;ball.vy=0;
+ }else{
+  ball.x+=ball.vx;
+  ball.y+=ball.vy;
+  ball.vx*=.992;
+  ball.vy*=.992;
+  if(Math.hypot(ball.vx,ball.vy)<3){ball.vx=0;ball.vy=0;}
+  if(ball.y<15||ball.y>FIELD_H-15){
+   ball.vy*=-.75;
+   ball.y=clamp(ball.y,15,FIELD_H-15);
   }
- });
- // goals
- if(ball.y<5&&ball.x>w*.25&&ball.x<w*.75){
-  score++;resetBall();$("message").textContent="⚽ هدف لآدم!";
- }
- if(ball.y>h-5&&ball.x>w*.25&&ball.x<w*.75){
-  against++;resetBall();$("message").textContent="هدف للكمبيوتر!";
- }
- if(ball.x<8||ball.x>w-8){ball.vx*=-.7;ball.x=Math.max(8,Math.min(w-8,ball.x))}
- if(ball.y<8||ball.y>h-8){ball.vy*=-.7;ball.y=Math.max(8,Math.min(h-8,ball.y))}
- $("hud").textContent="ADAM "+score+" - "+against+" CPU | "+teamSize+" ضد "+teamSize;
- drawField(w,h);
- players.forEach((m,i)=>drawPlayer(m,"#e43b36",i===active));
- opponents.forEach(o=>drawPlayer(o,"#2455e8",false));
- ctx.fillStyle="white";ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle="#222";ctx.stroke();
- frame++;
- if(frame>3600){
-  finishMatch(score>=against);
  }
 }
+
+function stealAttempts(dt){
+ if(!ball.owner)return;
+ let holder=ball.owner;
+ let enemies=holder.side===0?away:home;
+ let defender=closest(enemies,holder);
+ defender.cooldown=Math.max(0,defender.cooldown-dt);
+ if(distance(defender,holder)<29 && defender.cooldown<=0){
+  ball.owner=defender;
+  defender.cooldown=.8;
+ }
+}
+
+function collectLooseBall(){
+ if(ball.owner)return;
+ let all=home.concat(away);
+ let p=closest(all,ball);
+ if(distance(p,ball)<23)ball.owner=p;
+}
+
+function update(dt){
+ teamAI(home,away,0,dt);
+ teamAI(away,home,1,dt);
+ getBall();
+ stealAttempts(dt);
+ collectLooseBall();
+
+ if(ball.x<0){
+  scoreB++;resetBall();
+ }
+ if(ball.x>FIELD_W){
+  scoreA++;resetBall();
+ }
+ document.getElementById("score").textContent=
+ "ADAM "+scoreA+" - "+scoreB+" CPU";
+}
+
 function resetBall(){
- ball.x=canvas.clientWidth/2;ball.y=canvas.clientHeight/2;
- ball.vx=0;ball.vy=0;
- players[active].x=canvas.clientWidth/2;
- players[active].y=canvas.clientHeight*.72;
+ ball={x:FIELD_W/2,y:FIELD_H/2,vx:0,vy:0,owner:null};
+ home.forEach(p=>{p.x=p.homeX;p.y=p.homeY;});
+ away.forEach(p=>{p.x=p.homeX;p.y=p.homeY;});
 }
-document.querySelectorAll("[data-key]").forEach(b=>{
- let k=b.dataset.key;
- b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true});
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>
-  b.addEventListener(ev,()=>keys[k]=false));
+
+function drawField(){
+ ctx.fillStyle="#168344";
+ ctx.fillRect(0,0,FIELD_W,FIELD_H);
+
+ // خطوط عشب الملعب
+ for(let i=0;i<9;i++){
+  if(i%2===0){
+   ctx.fillStyle="rgba(0,0,0,.07)";
+   ctx.fillRect(i*FIELD_W/8,0,FIELD_W/8,FIELD_H);
+  }
+ }
+
+ ctx.strokeStyle="white";
+ ctx.lineWidth=5;
+ ctx.strokeRect(10,10,FIELD_W-20,FIELD_H-20);
+
+ ctx.beginPath();
+ ctx.moveTo(FIELD_W/2,10);
+ ctx.lineTo(FIELD_W/2,FIELD_H-10);
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(FIELD_W/2,FIELD_H/2,115,0,Math.PI*2);
+ ctx.stroke();
+
+ // منطقتا الجزاء
+ ctx.strokeRect(10,FIELD_H*.25,190,FIELD_H*.5);
+ ctx.strokeRect(FIELD_W-200,FIELD_H*.25,190,FIELD_H*.5);
+ ctx.strokeRect(10,FIELD_H*.38,65,FIELD_H*.24);
+ ctx.strokeRect(FIELD_W-75,FIELD_H*.38,65,FIELD_H*.24);
+
+ // المرميان
+ ctx.strokeRect(0,FIELD_H*.4,35,FIELD_H*.2);
+ ctx.strokeRect(FIELD_W-35,FIELD_H*.4,35,FIELD_H*.2);
+}
+
+function drawPlayers(team,color){
+ team.forEach((p,i)=>{
+  ctx.fillStyle="rgba(0,0,0,.25)";
+  ctx.beginPath();ctx.ellipse(p.x,p.y+9,14,7,0,0,Math.PI*2);ctx.fill();
+
+  ctx.fillStyle=color;
+  ctx.beginPath();ctx.arc(p.x,p.y,15,0,Math.PI*2);ctx.fill();
+
+  ctx.fillStyle="#f1c49b";
+  ctx.beginPath();ctx.arc(p.x,p.y-9,7,0,Math.PI*2);ctx.fill();
+
+  if(team===home && i===active){
+   ctx.strokeStyle="#ffe34a";ctx.lineWidth=4;
+   ctx.beginPath();ctx.arc(p.x,p.y,21,0,Math.PI*2);ctx.stroke();
+  }
+ });
+}
+
+function draw(){
+ let viewW=Math.min(FIELD_W,FIELD_H*(canvas.width/canvas.height));
+ let viewH=viewW*(canvas.height/canvas.width);
+ let zoom=canvas.width/viewW;
+
+ camX=clamp(ball.x-viewW/2,0,FIELD_W-viewW);
+ camY=clamp(ball.y-viewH/2,0,FIELD_H-viewH);
+
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.save();
+ ctx.scale(zoom,zoom);
+ ctx.translate(-camX,-camY);
+
+ drawField();
+ drawPlayers(home,"#176bff");
+ drawPlayers(away,"#e63232");
+
+ ctx.fillStyle="white";
+ ctx.beginPath();ctx.arc(ball.x,ball.y,11,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#111";ctx.lineWidth=2;ctx.stroke();
+
+ ctx.restore();
+}
+
+function loop(time){
+ let dt=Math.min((time-lastTime)/1000||0,.04);
+ lastTime=time;
+ update(dt);
+ draw();
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function passBall(){
+ let p=home[active];
+ if(ball.owner!==p)return;
+ let mates=home.filter((q,i)=>i!==active);
+ let target=mates.reduce((best,q)=>{
+  let d=Math.hypot(q.x-p.x,q.y-p.y);
+  return d<best.d?{p:q,d}:best;
+ },{p:mates[0],d:Infinity}).p;
+ if(target){
+  ball.owner=null;
+  ball.x=p.x;ball.y=p.y;
+  let dx=target.x-p.x,dy=target.y-p.y;
+  let d=Math.hypot(dx,dy)||1;
+  ball.vx=dx/d*520;ball.vy=dy/d*520;
+ }
+}
+
+function shoot(){
+ let p=home[active];
+ if(ball.owner!==p)return;
+ ball.owner=null;
+ ball.x=p.x;ball.y=p.y;
+ ball.vx=850;ball.vy=(FIELD_H/2-p.y)*.7;
+}
+
+function tackle(){
+ let p=home[active];
+ if(ball.owner && ball.owner.side===1 && distance(p,ball.owner)<65){
+  ball.owner=p;
+ }else if(!ball.owner && distance(p,ball)<65){
+  ball.owner=p;
+ }
+}
+
+function skill(){
+ let p=home[active];
+ if(ball.owner===p){
+  ball.x=p.x+35;ball.y=p.y;
+  ball.vx=150;ball.vy=0;
+ }
+}
+
+function switchPlayer(){
+ let best=0,dist=Infinity;
+ home.forEach((p,i)=>{
+  let d=distance(p,ball);
+  if(d<dist){dist=d;best=i;}
+ });
+ active=best;
+}
+
+const stick=document.getElementById("stick");
+const knob=document.getElementById("knob");
+function joystick(e){
+ let r=stick.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2;
+ let y=e.clientY-r.top-r.height/2;
+ let d=Math.hypot(x,y),max=34;
+ if(d>max){x=x/d*max;y=y/d*max;}
+ joyX=x/max;joyY=y/max;
+ knob.style.left=(35+x)+"px";
+ knob.style.top=(35+y)+"px";
+}
+stick.addEventListener("pointerdown",e=>{
+ stick.setPointerCapture(e.pointerId);joystick(e);
 });
-window.addEventListener("keydown",e=>{
- let k={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"}[e.key];
- if(k)keys[k]=true;
+stick.addEventListener("pointermove",e=>{
+ if(e.buttons)joystick(e);
 });
-window.addEventListener("keyup",e=>{
- let k={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"}[e.key];
- if(k)keys[k]=false;
-});
+function stopJoy(){
+ joyX=0;joyY=0;
+ knob.style.left="35px";knob.style.top="35px";
+}
+stick.addEventListener("pointerup",stopJoy);
+stick.addEventListener("pointercancel",stopJoy);
+
+const sprintButton=document.getElementById("sprint");
+sprintButton.addEventListener("pointerdown",()=>sprinting=true);
+sprintButton.addEventListener("pointerup",()=>sprinting=false);
+sprintButton.addEventListener("pointerleave",()=>sprinting=false);
 </script>
 </body>
 </html>
