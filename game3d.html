@@ -73,7 +73,7 @@ h2{color:#45e08a}
 .mission{background:#173528;padding:10px;border-radius:10px;margin:8px 0;text-align:right}
 .missionProgress{float:left;color:#55d9ff}
 
-/* شاشة الصورة الرئيسية - ملء الشاشة */
+/* شاشة الصورة الرئيسية */
 #introScreen{
  position:fixed;
  inset:0;
@@ -87,7 +87,6 @@ h2{color:#45e08a}
  align-items:center;
  overflow:hidden;
 }
-
 #introImageBox{
  position:absolute;
  inset:0;
@@ -97,7 +96,6 @@ h2{color:#45e08a}
  max-height:none;
  aspect-ratio:auto;
 }
-
 #introCover{
  position:absolute;
  inset:0;
@@ -106,7 +104,6 @@ h2{color:#45e08a}
  object-fit:fill;
  display:block;
 }
-
 .imageHotspot{
  position:absolute;
  background:transparent;
@@ -115,12 +112,10 @@ h2{color:#45e08a}
  padding:0;
  cursor:pointer;
 }
-
 .imageHotspot:active{
  background:#ffffff22;
  transform:scale(.97);
 }
-
 .playHotspot{left:30%;top:67%;width:40%;height:17%}
 .clubHotspot{left:21%;top:85%;width:21%;height:13%}
 .storeHotspot{left:43%;top:85%;width:21%;height:13%}
@@ -138,7 +133,6 @@ h2{color:#45e08a}
 </head>
 <body>
 
-<!-- الصورة الرئيسية -->
 <section id="introScreen">
  <div id="introImageBox">
   <img id="introCover" src="cover(1).jpg" alt="ADAM FC">
@@ -155,8 +149,8 @@ h2{color:#45e08a}
   PLAYER: <span id="accountNameDisplay">PLAYER</span><br>
   CLUB: <span id="teamNameDisplay">Real Madrid</span>
  </div>
- <div class="coins">🪙 <span id="coins">500</span></div>
- <div class="gems">💎 <span id="gems">0</span></div>
+ <div class="coins">🪙 <span id="coins">593</span></div>
+ <div class="gems">💎 <span id="gems">1000</span></div>
  <div id="levelText">LEVEL 1</div>
 </header>
 
@@ -261,8 +255,8 @@ h2{color:#45e08a}
 <section id="store" class="hidden">
  <div class="panel">
   <h2>🛒 STORE</h2>
-  <p>🪙 <span id="storeCoins">500</span> كوينز</p>
-  <p class="gems">💎 <span id="storeGems">0</span> جواهر</p>
+  <p>🪙 <span id="storeCoins">593</span> كوينز</p>
+  <p class="gems">💎 <span id="storeGems">1000</span> جواهر</p>
   <p>البطاقات المكررة: <span id="duplicateCount">0</span></p>
   <div id="storeTabs">
    <button onclick="showStoreTab('players')">👤 PLAYERS</button>
@@ -366,15 +360,17 @@ function showPlay(){
 }
 function showClub(){
  openSection("club");
+ save();
  renderFormation();
 }
 function showStore(){
  openSection("store");
- showStoreTab("players");
  save();
+ showStoreTab("players");
 }
 function showMissions(){
  openSection("missions");
+ save();
  renderDaily();
 }
 
@@ -410,12 +406,22 @@ function saveAccount(){
 }
 
 /* العملات والحفظ */
-let coins=Number(localStorage.getItem("adamCoins")||500);
-let gems=Number(localStorage.getItem("adamGems")||0);
+/* الرصيد الجديد لأول تشغيل: 593 كوين و1000 جوهرة */
+let coins=Number(localStorage.getItem("adamCoins")??593);
+let gems=Number(localStorage.getItem("adamGems")??1000);
 let xp=Number(localStorage.getItem("adamXP")||0);
 let level=Number(localStorage.getItem("adamLevel")||1);
 let owned=JSON.parse(localStorage.getItem("adamOwned")||'["adam","starter"]');
 let duplicateCards=Number(localStorage.getItem("adamDuplicates")||0);
+
+/* تحديث الرصيد القديم الافتراضي مرة واحدة فقط */
+if(localStorage.getItem("adamBalanceVersion")!=="2"){
+ if(coins===500 && gems===0){
+  coins=593;
+  gems=1000;
+ }
+ localStorage.setItem("adamBalanceVersion","2");
+}
 
 /* الرتب */
 const ranks=[
@@ -581,6 +587,8 @@ function save(){
  localStorage.setItem("adamLevel",level);
  localStorage.setItem("adamOwned",JSON.stringify(owned));
  localStorage.setItem("adamDuplicates",duplicateCards);
+
+ /* تحديث العملات في كل الصفحات */
  $("coins").textContent=coins;
  $("gems").textContent=gems;
  $("levelText").textContent="LEVEL "+level;
@@ -790,6 +798,8 @@ function makeTeam(team){
 function startGame(){
  hideAll();
  $("gameArea").classList.remove("hidden");
+ $("mainHeader").classList.remove("hidden");
+ save();
  scoreA=0;scoreB=0;
  playersA=makeTeam(0);
  playersB=makeTeam(1);
@@ -1092,6 +1102,7 @@ function endMatch(reward){
 drawField();
 renderRank();
 renderDaily();
+save();
 </script>
 </body>
 </html>
