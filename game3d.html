@@ -1,13 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ADAM FC</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07130f;color:white;font-family:Arial;text-align:center;user-select:none}
+html,body{margin:0;min-height:100%;width:100%}
+body{background:#07130f;color:white;font-family:Arial;text-align:center;user-select:none}
 header{padding:12px;background:#10251c;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
 .logo{font-size:23px;font-weight:bold;color:#45e08a}
 .coins{color:#ffd34e;font-weight:bold}
@@ -73,12 +73,54 @@ h2{color:#45e08a}
 .mission{background:#173528;padding:10px;border-radius:10px;margin:8px 0;text-align:right}
 .missionProgress{float:left;color:#55d9ff}
 
-/* شاشة الصورة الرئيسية */
-#introScreen{position:fixed;inset:0;z-index:99999;background:#07130f;display:flex;justify-content:center;align-items:center;overflow:hidden}
-#introImageBox{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;max-height:100vh}
-#introCover{width:100%;height:100%;object-fit:contain;display:block}
-.imageHotspot{position:absolute;background:transparent;border:0;border-radius:18px;padding:0;cursor:pointer}
-.imageHotspot:active{background:#ffffff22;transform:scale(.97)}
+/* شاشة الصورة الرئيسية - ملء الشاشة */
+#introScreen{
+ position:fixed;
+ inset:0;
+ width:100vw;
+ height:100vh;
+ height:100dvh;
+ z-index:99999;
+ background:#07130f;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ overflow:hidden;
+}
+
+#introImageBox{
+ position:absolute;
+ inset:0;
+ width:100vw;
+ height:100vh;
+ height:100dvh;
+ max-height:none;
+ aspect-ratio:auto;
+}
+
+#introCover{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:fill;
+ display:block;
+}
+
+.imageHotspot{
+ position:absolute;
+ background:transparent;
+ border:0;
+ border-radius:18px;
+ padding:0;
+ cursor:pointer;
+}
+
+.imageHotspot:active{
+ background:#ffffff22;
+ transform:scale(.97);
+}
+
 .playHotspot{left:30%;top:67%;width:40%;height:17%}
 .clubHotspot{left:21%;top:85%;width:21%;height:13%}
 .storeHotspot{left:43%;top:85%;width:21%;height:13%}
@@ -96,7 +138,7 @@ h2{color:#45e08a}
 </head>
 <body>
 
-<!-- الصورة الرئيسية تظهر مباشرة -->
+<!-- الصورة الرئيسية -->
 <section id="introScreen">
  <div id="introImageBox">
   <img id="introCover" src="cover(1).jpg" alt="ADAM FC">
@@ -287,6 +329,14 @@ h2{color:#45e08a}
 <script>
 const $=id=>document.getElementById(id);
 
+/* تشغيل وضع ملء الشاشة */
+function enterFullscreen(){
+ const el=document.documentElement;
+ if(!document.fullscreenElement && el.requestFullscreen){
+  el.requestFullscreen().catch(()=>{});
+ }
+}
+
 /* التنقل بين الصفحات */
 function hideAll(){
  ["home","play","club","store","missions","gameArea"].forEach(id=>$(id).classList.add("hidden"));
@@ -298,6 +348,7 @@ function goIntro(){
  $("introScreen").classList.remove("hidden");
 }
 function openSection(id){
+ enterFullscreen();
  $("introScreen").classList.add("hidden");
  $("mainHeader").classList.remove("hidden");
  hideAll();
@@ -969,7 +1020,7 @@ function joystickMove(e){
  let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
  const max=42,d=Math.hypot(dx,dy);
  if(d>max){dx=dx/d*max;dy=dy/d*max}
- const base=(125-48)/2;
+ const base=(joystick.clientWidth-48)/2;
  stick.style.left=(base+dx)+"px";stick.style.top=(base+dy)+"px";
  keys.left=dx<-10;keys.right=dx>10;keys.up=dy<-10;keys.down=dy>10;
 }
