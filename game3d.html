@@ -11,8 +11,10 @@ body{margin:0;background:#07130f;color:white;font-family:Arial;text-align:center
 header{padding:12px;background:#10251c;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
 .logo{font-size:23px;font-weight:bold;color:#45e08a}
 .coins{color:#ffd34e;font-weight:bold}
+.gems{color:#55d9ff;font-weight:bold}
 button{border:0;border-radius:12px;padding:12px 18px;background:#45e08a;color:#062015;font-weight:bold;font-size:15px;cursor:pointer}
 button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:not-allowed}
 .panel{background:#10251c;border:1px solid #24513b;border-radius:16px;padding:14px;margin:12px}
 h2{color:#45e08a}
 .hidden{display:none!important}
@@ -37,11 +39,12 @@ h2{color:#45e08a}
 .iconCard{background:linear-gradient(145deg,#f4d77a,#8b641c);border-color:#fff0a8}
 .heroCard{background:linear-gradient(145deg,#d69bff,#512b82);border-color:#e7c9ff}
 .specialCard{background:linear-gradient(145deg,#8ee5ee,#176a7d);border-color:#b6faff}
+.normalCard{background:linear-gradient(145deg,#e8e8e8,#888);border-color:#fff}
 .small{color:#b8d4c4;font-size:13px}
 #levelText{color:#ffd34e;font-weight:bold}
 #storeTabs{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
-#storeTabs button{font-size:13px;padding:10px}
-#storeCards{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#storeCards,#packResults{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#packResults{margin-top:15px}
 .price{color:#5b2600;font-size:13px}
 #formationPitch{
  position:relative;width:100%;max-width:650px;height:480px;margin:12px auto;
@@ -53,14 +56,7 @@ h2{color:#45e08a}
 #centerCircle{width:105px;height:105px;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
 #boxTop{width:42%;height:75px;top:0;left:29%}
 #boxBottom{width:42%;height:75px;bottom:0;left:29%}
-.formationSlot{
- position:absolute;transform:translate(-50%,-50%);
- width:83px;min-height:83px;padding:5px 3px;
- border-radius:9px;background:linear-gradient(145deg,#eee,#888);
- border:2px solid white;color:#171717;
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- cursor:pointer;font-size:10px;z-index:2;
-}
+.formationSlot{position:absolute;transform:translate(-50%,-50%);width:83px;min-height:83px;padding:5px 3px;border-radius:9px;background:linear-gradient(145deg,#eee,#888);border:2px solid white;color:#171717;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:10px;z-index:2}
 .formationSlot .ovr{font-size:23px;font-weight:bold}
 .formationSlot .slotName{font-size:10px;font-weight:bold;max-width:75px;overflow:hidden}
 .formationSlot .slotPos{font-size:10px}
@@ -71,12 +67,12 @@ h2{color:#45e08a}
 #pickList{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .pickItem{background:linear-gradient(145deg,#eee,#888);color:#111;border:2px solid white;border-radius:9px;padding:9px;width:110px}
 .pickItem button{font-size:11px;padding:7px;width:100%;margin-top:5px}
-.accountInput,.teamSelect{
- padding:12px;border-radius:10px;width:90%;max-width:400px;
- margin:7px;background:#fff;color:#111;border:1px solid #45e08a;
- font-size:15px;
-}
+.accountInput,.teamSelect{padding:12px;border-radius:10px;width:90%;max-width:400px;margin:7px;background:#fff;color:#111;border:1px solid #45e08a;font-size:15px}
 #accountDisplay{font-size:12px;color:white;line-height:1.6}
+.packBox{max-width:420px;margin:15px auto;padding:18px;border:2px solid #e9c75b;border-radius:18px;background:linear-gradient(145deg,#352b13,#111)}
+.packImage{font-size:75px;margin:12px}
+.packPrice{font-size:25px;color:#55d9ff;font-weight:bold}
+#loadMorePlayers{margin:15px}
 </style>
 </head>
 <body>
@@ -84,11 +80,11 @@ h2{color:#45e08a}
 <header>
  <div class="logo">⚽ ADAM FC</div>
  <div id="accountDisplay">
-  PLAYER: <span id="accountNameDisplay">PLAYER</span>
-  <br>
+  PLAYER: <span id="accountNameDisplay">PLAYER</span><br>
   CLUB: <span id="teamNameDisplay">Real Madrid</span>
  </div>
  <div class="coins">🪙 <span id="coins">500</span></div>
+ <div class="gems">💎 <span id="gems">0</span></div>
  <div id="levelText">LEVEL 1</div>
 </header>
 
@@ -96,17 +92,13 @@ h2{color:#45e08a}
  <div class="panel">
   <h1>مرحباً بك في ADAM FC</h1>
   <p>ابدأ مشوارك وكون فريقك الخاص!</p>
-  <div class="small">العب مباريات واجمع الكوينز وافتح لاعبين جدد</div>
+  <div class="small">العب مباريات واجمع الكوينز والجواهر وافتح لاعبين جدد</div>
  </div>
 
  <div class="panel">
   <h2>👤 ACCOUNT & CLUB</h2>
-
   <div id="accountSetup">
-   <input id="accountInput" class="accountInput"
-    maxlength="18" placeholder="اكتب اسم حسابك">
-   <br>
-
+   <input id="accountInput" class="accountInput" maxlength="18" placeholder="اكتب اسم حسابك"><br>
    <select id="teamSelect" class="teamSelect">
     <option value="Real Madrid">Real Madrid</option>
     <option value="Barcelona">Barcelona</option>
@@ -122,12 +114,9 @@ h2{color:#45e08a}
     <option value="Inter Milan">Inter Milan</option>
     <option value="AC Milan">AC Milan</option>
     <option value="Juventus">Juventus</option>
-   </select>
-   <br>
-
+   </select><br>
    <button onclick="saveAccount()">SAVE ACCOUNT</button>
   </div>
-
   <div id="accountSaved" class="hidden">
    <h3>✅ ACCOUNT CREATED</h3>
    <p>PLAYER: <span id="savedName"></span></p>
@@ -175,7 +164,6 @@ h2{color:#45e08a}
    <span>📋 <span id="formationName">4-3-3</span></span>
   </div>
   <p class="small">اضغط على أي مركز في الملعب لتغيير اللاعب</p>
-
   <div id="formationPitch">
    <div class="pitchLine" id="midLine"></div>
    <div class="pitchLine" id="centerCircle"></div>
@@ -183,18 +171,15 @@ h2{color:#45e08a}
    <div class="pitchLine" id="boxBottom"></div>
    <div id="formationSlots"></div>
   </div>
-
   <h3>اختيار التشكيلة</h3>
   <button class="option" onclick="setFormation('4-3-3')">4-3-3</button>
   <button class="option" onclick="setFormation('4-4-2')">4-4-2</button>
   <button class="option" onclick="setFormation('4-2-3-1')">4-2-3-1</button>
-
   <div id="pickPlayer" class="hidden">
    <h3 id="pickTitle">اختر لاعباً</h3>
    <div id="pickList"></div>
    <button class="option" onclick="closePicker()">إغلاق</button>
   </div>
-
   <p><button onclick="showStore()">🛒 شراء لاعبين</button></p>
   <p><button class="option" onclick="goHome()">رجوع</button></p>
  </div>
@@ -202,18 +187,41 @@ h2{color:#45e08a}
 
 <section id="store" class="hidden">
  <div class="panel">
-  <h2>🛒 PLAYER STORE</h2>
-  <p>اشتري لاعبين وطور فريقك</p>
-  <p>رصيدك: 🪙 <span id="storeCoins">500</span></p>
+  <h2>🛒 STORE</h2>
+  <p>🪙 <span id="storeCoins">500</span> كوينز</p>
+  <p class="gems">💎 <span id="storeGems">0</span> جواهر</p>
+  <p>البطاقات المكررة: <span id="duplicateCount">0</span></p>
 
   <div id="storeTabs">
-   <button onclick="showCategory('all')">ALL</button>
-   <button onclick="showCategory('icons')">⭐ ICONS</button>
-   <button onclick="showCategory('heroes')">🦸 HEROES</button>
-   <button onclick="showCategory('special')">🌟 PLAYERS</button>
+   <button onclick="showStoreTab('players')">👤 PLAYERS</button>
+   <button onclick="showStoreTab('packs')">🎁 PACKS</button>
   </div>
 
-  <div id="storeCards"></div>
+  <div id="playersView">
+   <h3>PLAYER STORE</h3>
+   <div id="categoryTabs">
+    <button onclick="showCategory('all')">ALL</button>
+    <button onclick="showCategory('icons')">⭐ ICONS</button>
+    <button onclick="showCategory('heroes')">🦸 HEROES</button>
+    <button onclick="showCategory('special')">🌟 PLAYERS</button>
+   </div>
+   <div id="storeCards"></div>
+   <button id="loadMorePlayers" class="hidden" onclick="loadMorePlayers()">عرض لاعبين أكثر</button>
+  </div>
+
+  <div id="packsView" class="hidden">
+   <h3>🎁 PACK STORE</h3>
+   <div class="packBox">
+    <div class="packImage">🎁</div>
+    <h2>MEGA PACK</h2>
+    <p>150 PLAYER CARDS</p>
+    <p>⭐ 5 لاعبين مميزين</p>
+    <p>⚽ 145 لاعب عادي</p>
+    <div class="packPrice">💎 3000</div>
+    <button onclick="openMegaPack()">OPEN PACK</button>
+   </div>
+   <div id="packResults"></div>
+  </div>
   <p><button class="option" onclick="goHome()">رجوع</button></p>
  </div>
 </section>
@@ -222,7 +230,6 @@ h2{color:#45e08a}
  <div id="score">PLAYER 0 - 0 CPU</div>
  <div id="timer">02:00</div>
  <canvas id="gameCanvas" width="900" height="506"></canvas>
-
  <div id="controls">
   <div id="joystick"><div id="stick"></div></div>
   <div class="actionButtons">
@@ -234,7 +241,6 @@ h2{color:#45e08a}
    <button id="sprintBtn">SPRINT</button>
   </div>
  </div>
-
  <p class="small">حرّك عصا التحكم للتحرك. اضغط SPRINT للجري.</p>
  <button onclick="endMatch(false)">إنهاء المباراة</button>
 </section>
@@ -242,14 +248,13 @@ h2{color:#45e08a}
 <script>
 const $=id=>document.getElementById(id);
 
-/* بيانات الحساب */
+/* الحساب */
 let accountName=localStorage.getItem("adamAccountName")||"PLAYER";
 let teamName=localStorage.getItem("adamTeamName")||"Real Madrid";
 
 function loadAccount(){
  $("accountNameDisplay").textContent=accountName;
  $("teamNameDisplay").textContent=teamName;
-
  if(localStorage.getItem("adamAccountCreated")==="yes"){
   $("accountSetup").classList.add("hidden");
   $("accountSaved").classList.remove("hidden");
@@ -265,28 +270,23 @@ function loadAccount(){
 
 function saveAccount(){
  const name=$("accountInput").value.trim();
-
- if(!name){
-  alert("اكتب اسم الحساب الأول!");
-  return;
- }
-
+ if(!name){alert("اكتب اسم الحساب الأول!");return}
  accountName=name;
  teamName=$("teamSelect").value;
-
  localStorage.setItem("adamAccountName",accountName);
  localStorage.setItem("adamTeamName",teamName);
  localStorage.setItem("adamAccountCreated","yes");
-
  loadAccount();
  alert("تم إنشاء حسابك بنجاح!");
 }
 
-/* بيانات اللعبة */
+/* العملات والحفظ */
 let coins=Number(localStorage.getItem("adamCoins")||500);
+let gems=Number(localStorage.getItem("adamGems")||0);
 let xp=Number(localStorage.getItem("adamXP")||0);
 let level=Number(localStorage.getItem("adamLevel")||1);
 let owned=JSON.parse(localStorage.getItem("adamOwned")||'["adam","starter"]');
+let duplicateCards=Number(localStorage.getItem("adamDuplicates")||0);
 
 let difficulty="easy",mode=2,formation="4-3-3";
 let running=false,scoreA=0,scoreB=0;
@@ -318,6 +318,28 @@ const market=[
 {id:"bellingham",name:"Jude Bellingham",ar:"جود بيلينجهام",rating:93,pos:"CM",price:850,cat:"special"}
 ];
 
+/* إنشاء مجموعة كبيرة من اللاعبين العاديين */
+const normalPlayers=[];
+const normalPositions=["GK","CB","LB","RB","CDM","CM","CAM","LW","RW","ST"];
+for(let i=1;i<=300;i++){
+ const id="academy_"+i;
+ const pos=normalPositions[(i-1)%normalPositions.length];
+ const rating=65+((i*7)%18);
+ const p={
+  id,
+  name:"Academy Player "+String(i).padStart(3,"0"),
+  ar:"لاعب ناشئ "+i,
+  rating,
+  pos,
+  price:150+rating*3,
+  cat:"normal"
+ };
+ normalPlayers.push(p);
+ market.push(p);
+}
+
+const eliteIds=["ronaldo","messi","pele","maradona","zidane","ronaldinho","gullit","henry","ginola","yaya","diNatale","gomez","mbappe","haaland","vinicius","salah","bellingham"];
+
 const starters=[
 {id:"adam",name:"ADAM",ar:"لاعب أساسي",rating:80,pos:"ST",cat:"special"},
 {id:"starter",name:"PLAYER",ar:"لاعب أساسي",rating:80,pos:"CM",cat:"special"}
@@ -341,15 +363,21 @@ const positions={
 let squad={};
 let selectedSlot=-1;
 
+/* حفظ العملات والبيانات */
 function save(){
  localStorage.setItem("adamCoins",coins);
+ localStorage.setItem("adamGems",gems);
  localStorage.setItem("adamXP",xp);
  localStorage.setItem("adamLevel",level);
  localStorage.setItem("adamOwned",JSON.stringify(owned));
+ localStorage.setItem("adamDuplicates",duplicateCards);
  $("coins").textContent=coins;
+ $("gems").textContent=gems;
  $("levelText").textContent="LEVEL "+level;
  $("playLevel").textContent="LEVEL "+level+" • XP "+xp;
  $("storeCoins").textContent=coins;
+ $("storeGems").textContent=gems;
+ $("duplicateCount").textContent=duplicateCards;
 }
 
 function getPlayer(id){
@@ -388,7 +416,7 @@ function showClub(){
 function showStore(){
  hideAll();
  $("store").classList.remove("hidden");
- showCategory("all");
+ showStoreTab("players");
  save();
 }
 
@@ -412,14 +440,17 @@ function setFormation(f){
 }
 
 function cardClass(cat){
- return cat==="icons"?"iconCard":cat==="heroes"?"heroCard":"specialCard";
+ if(cat==="icons")return "iconCard";
+ if(cat==="heroes")return "heroCard";
+ if(cat==="normal")return "normalCard";
+ return "specialCard";
 }
 
 function renderPlayerCard(p,withButton){
  let div=document.createElement("div");
  div.className="playerCard "+cardClass(p.cat||"special");
  div.innerHTML=`
- <div class="category">${p.cat==="icons"?"⭐ ICON":p.cat==="heroes"?"🦸 HERO":"🌟 PLAYER"}</div>
+ <div class="category">${p.cat==="icons"?"⭐ ICON":p.cat==="heroes"?"🦸 HERO":p.cat==="normal"?"⚽ PLAYER":"🌟 PLAYER"}</div>
  <div class="rating">${p.rating}</div>
  <div class="position">${p.pos}</div>
  <div style="font-size:14px;margin-top:7px">${p.name}</div>
@@ -429,10 +460,30 @@ function renderPlayerCard(p,withButton){
  return div;
 }
 
+/* تبويبات المتجر */
+function showStoreTab(tab){
+ $("playersView").classList.toggle("hidden",tab!=="players");
+ $("packsView").classList.toggle("hidden",tab!=="packs");
+ if(tab==="players")showCategory("all");
+}
+
+let currentStoreList=[];
+let storePage=0;
+const STORE_PAGE_SIZE=30;
+
 function showCategory(category){
  $("storeCards").innerHTML="";
- let list=category==="all"?market:market.filter(p=>p.cat===category);
- list.forEach(p=>{
+ $("loadMorePlayers").classList.add("hidden");
+ currentStoreList=category==="all"?market:market.filter(p=>p.cat===category);
+ storePage=0;
+ loadMorePlayers();
+}
+
+function loadMorePlayers(){
+ const start=storePage*STORE_PAGE_SIZE;
+ const end=Math.min(start+STORE_PAGE_SIZE,currentStoreList.length);
+ for(let i=start;i<end;i++){
+  const p=currentStoreList[i];
   let card=renderPlayerCard(p,true);
   if(owned.includes(p.id)){
    card.querySelector("button").textContent="تم الشراء ✓";
@@ -440,7 +491,13 @@ function showCategory(category){
    card.querySelector("button").style.background="#aaa";
   }
   $("storeCards").appendChild(card);
- });
+ }
+ storePage++;
+ if(end<currentStoreList.length){
+  $("loadMorePlayers").classList.remove("hidden");
+ }else{
+  $("loadMorePlayers").classList.add("hidden");
+ }
 }
 
 function buyPlayer(id){
@@ -455,6 +512,69 @@ function buyPlayer(id){
  alert("مبروك! اشتريت "+p.name+" وأصبح في MY CLUB");
 }
 
+/* فتح الباكج */
+function shuffleArray(arr){
+ const copy=arr.slice();
+ for(let i=copy.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+}
+
+function openMegaPack(){
+ if(gems<3000){
+  alert("الجواهر غير كافية! تحتاج "+(3000-gems)+" جوهرة إضافية.");
+  return;
+ }
+
+ const elitePool=eliteIds.map(getPlayer).filter(Boolean);
+ const chosenElite=shuffleArray(elitePool).slice(0,5);
+ const chosenNormal=shuffleArray(normalPlayers).slice(0,145);
+ const packPlayers=shuffleArray(chosenElite.concat(chosenNormal));
+
+ gems-=3000;
+
+ let newPlayers=0;
+ let duplicates=0;
+
+ packPlayers.forEach(p=>{
+  if(!owned.includes(p.id)){
+   owned.push(p.id);
+   newPlayers++;
+  }else{
+   duplicates++;
+  }
+ });
+
+ duplicateCards+=duplicates;
+ save();
+
+ $("packResults").innerHTML="";
+ const title=document.createElement("h3");
+ title.textContent="🎉 مبروك! فتحت الباكج";
+ title.style.width="100%";
+ $("packResults").appendChild(title);
+
+ const summary=document.createElement("p");
+ summary.style.width="100%";
+ summary.textContent="عدد البطاقات: 150 | لاعبين جدد: "+newPlayers+" | مكررات: "+duplicates;
+ $("packResults").appendChild(summary);
+
+ packPlayers.forEach((p,index)=>{
+  const card=renderPlayerCard(p,false);
+  if(chosenElite.some(e=>e.id===p.id)){
+   card.style.border="3px solid #ffe34b";
+   card.style.boxShadow="0 0 12px #ffe34b";
+  }
+  $("packResults").appendChild(card);
+ });
+
+ $("packResults").scrollIntoView({behavior:"smooth",block:"start"});
+ alert("تم فتح الباكج! حصلت على 150 لاعب.");
+}
+
+/* التشكيلة */
 function renderFormation(){
  $("formationName").textContent=formation;
  const slots=positions[formation];
@@ -520,10 +640,7 @@ function makeTeam(team){
    x=800-(i%4)*65;
    y=H/2+(Math.floor(i/4)-1)*95;
   }
-  arr.push({
-   x,y,homeX:x,homeY:y,team,number:i+1,
-   speed:team===0?2.5:2.1
-  });
+  arr.push({x,y,homeX:x,homeY:y,team,number:i+1,speed:team===0?2.5:2.1});
  }
  return arr;
 }
@@ -746,7 +863,7 @@ function resetAfterGoal(){
  active=0;
 }
 
-/* رسم الملعب واللاعبين */
+/* رسم الملعب */
 function drawField(){
  ctx.clearRect(0,0,W,H);
  ctx.fillStyle="#258344";
@@ -916,13 +1033,22 @@ function endMatch(reward){
  running=false;
  sprinting=false;
  keys={};
+
  if(reward){
-  coins+=50;
-  addXP(50);
-  alert("انتهت المباراة! النتيجة: "+scoreA+" - "+scoreB+" — حصلت على 50 كوينز و50 XP");
+  if(scoreA>scoreB){
+   coins+=100;
+   gems+=100;
+   addXP(50);
+   alert("🏆 فزت بالمباراة!\nحصلت على 100 كوين و100 جوهرة و50 XP");
+  }else if(scoreA===scoreB){
+   alert("انتهت المباراة بالتعادل!\nلا توجد مكافأة فوز.");
+  }else{
+   alert("انتهت المباراة بالخسارة!\nحاول مرة أخرى للفوز بالمكافآت.");
+  }
  }else{
-  alert("تم إنهاء المباراة");
+  alert("تم إنهاء المباراة بدون مكافأة.");
  }
+
  save();
  goHome();
 }
