@@ -73,6 +73,9 @@ h2{color:#45e08a}
 .packImage{font-size:75px;margin:12px}
 .packPrice{font-size:25px;color:#55d9ff;font-weight:bold}
 #loadMorePlayers{margin:15px}
+#rankBadge{background:#173528;border:2px solid #ffd34e;border-radius:12px;padding:9px;color:#ffd34e;font-weight:bold}
+.mission{background:#173528;padding:10px;border-radius:10px;margin:8px 0;text-align:right}
+.missionProgress{float:left;color:#55d9ff}
 </style>
 </head>
 <body>
@@ -131,6 +134,14 @@ h2{color:#45e08a}
  </div>
 
  <div class="panel">
+  <h2>📅 DAILY MISSIONS</h2>
+  <div id="dailyMissions"></div>
+  <h3 id="dailyReward" style="color:#55d9ff">💎 المكافأة: 500 جوهرة</h3>
+  <button id="claimDaily" onclick="claimDailyReward()" disabled>استلام 500 جوهرة</button>
+  <p class="small" id="dailyTimer"></p>
+ </div>
+
+ <div class="panel">
   <h2>مميزات اللعبة</h2>
   <p>⚽ مباريات كرة قدم</p>
   <p>🎮 تحكم باللمس</p>
@@ -142,7 +153,10 @@ h2{color:#45e08a}
 <section id="play" class="hidden">
  <div class="panel">
   <h2>اختيار المباراة</h2>
-  <p id="playLevel">LEVEL 1</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;direction:ltr">
+   <div id="rankBadge">🥉 AMATEUR</div>
+   <p id="playLevel">LEVEL 1</p>
+  </div>
   <p>اختر الصعوبة</p>
   <button class="option active" onclick="chooseDifficulty('easy',this)">EASY</button>
   <button class="option" onclick="chooseDifficulty('medium',this)">MEDIUM</button>
@@ -191,12 +205,10 @@ h2{color:#45e08a}
   <p>🪙 <span id="storeCoins">500</span> كوينز</p>
   <p class="gems">💎 <span id="storeGems">0</span> جواهر</p>
   <p>البطاقات المكررة: <span id="duplicateCount">0</span></p>
-
   <div id="storeTabs">
    <button onclick="showStoreTab('players')">👤 PLAYERS</button>
    <button onclick="showStoreTab('packs')">🎁 PACKS</button>
   </div>
-
   <div id="playersView">
    <h3>PLAYER STORE</h3>
    <div id="categoryTabs">
@@ -208,7 +220,6 @@ h2{color:#45e08a}
    <div id="storeCards"></div>
    <button id="loadMorePlayers" class="hidden" onclick="loadMorePlayers()">عرض لاعبين أكثر</button>
   </div>
-
   <div id="packsView" class="hidden">
    <h3>🎁 PACK STORE</h3>
    <div class="packBox">
@@ -287,6 +298,109 @@ let xp=Number(localStorage.getItem("adamXP")||0);
 let level=Number(localStorage.getItem("adamLevel")||1);
 let owned=JSON.parse(localStorage.getItem("adamOwned")||'["adam","starter"]');
 let duplicateCards=Number(localStorage.getItem("adamDuplicates")||0);
+
+/* الرتب */
+const ranks=[
+ {name:"هاوي",en:"AMATEUR",icon:"🥉"},
+ {name:"متوسط",en:"SEMI-PRO",icon:"🥈"},
+ {name:"محترف",en:"PRO",icon:"🥇"},
+ {name:"بطل",en:"CHAMPION",icon:"💎"},
+ {name:"أسطوري",en:"LEGENDARY",icon:"👑"}
+];
+let rankLevel=Number(localStorage.getItem("adamRank")||0);
+let rankWins=Number(localStorage.getItem("adamRankWins")||0);
+
+/* المهمات اليومية */
+let dailyStart=Number(localStorage.getItem("adamDailyStart")||Date.now());
+let dailyPlayed=Number(localStorage.getItem("adamDailyPlayed")||0);
+let dailyWins=Number(localStorage.getItem("adamDailyWins")||0);
+let dailyGoals=Number(localStorage.getItem("adamDailyGoals")||0);
+let dailyThreeWins=Number(localStorage.getItem("adamDailyThreeWins")||0);
+let dailyClaimed=localStorage.getItem("adamDailyClaimed")==="yes";
+
+function saveDaily(){
+ localStorage.setItem("adamDailyStart",dailyStart);
+ localStorage.setItem("adamDailyPlayed",dailyPlayed);
+ localStorage.setItem("adamDailyWins",dailyWins);
+ localStorage.setItem("adamDailyGoals",dailyGoals);
+ localStorage.setItem("adamDailyThreeWins",dailyThreeWins);
+ localStorage.setItem("adamDailyClaimed",dailyClaimed?"yes":"no");
+}
+
+function checkDailyReset(){
+ if(Date.now()-dailyStart>=86400000){
+  dailyStart=Date.now();
+  dailyPlayed=0;
+  dailyWins=0;
+  dailyGoals=0;
+  dailyThreeWins=0;
+  dailyClaimed=false;
+  saveDaily();
+ }
+}
+
+function renderDaily(){
+ checkDailyReset();
+ const missions=[
+  ["العب مباراة واحدة",dailyPlayed,1],
+  ["اكسب مباراة واحدة",dailyWins,1],
+  ["سجّل 3 أهداف",dailyGoals,3],
+  ["اكسب 3 مباريات",dailyThreeWins,3]
+ ];
+ $("dailyMissions").innerHTML=missions.map(m=>`
+  <div class="mission">
+   ${m[1]>=m[2]?"✅":"⚽"} ${m[0]}
+   <span class="missionProgress">${Math.min(m[1],m[2])}/${m[2]}</span>
+  </div>
+ `).join("");
+
+ const completed=missions.every(m=>m[1]>=m[2]);
+ $("claimDaily").disabled=!completed||dailyClaimed;
+ $("claimDaily").textContent=dailyClaimed?"تم استلام المكافأة ✓":"استلام 500 جوهرة";
+ $("dailyReward").textContent=dailyClaimed?"🎉 حصلت على 500 جوهرة":"💎 المكافأة: 500 جوهرة";
+}
+
+function claimDailyReward(){
+ checkDailyReset();
+ if(dailyClaimed)return;
+ if(dailyPlayed<1||dailyWins<1||dailyGoals<3||dailyThreeWins<3)return;
+ gems+=500;
+ dailyClaimed=true;
+ saveDaily();
+ save();
+ renderDaily();
+ alert("مبروك! حصلت على 500 جوهرة 💎");
+}
+
+function renderRank(){
+ const r=ranks[rankLevel]||ranks[0];
+ $("rankBadge").textContent=r.icon+" "+r.en;
+ $("rankBadge").title=r.name;
+ localStorage.setItem("adamRank",rankLevel);
+ localStorage.setItem("adamRankWins",rankWins);
+}
+
+function updateRank(won,lost){
+ if(won){
+  rankWins++;
+  if(rankWins>=3){
+   rankWins=0;
+   if(rankLevel<ranks.length-1){
+    rankLevel++;
+    alert("🏆 مبروك! ترقيت إلى رتبة "+ranks[rankLevel].name);
+   }else{
+    rankWins=3;
+   }
+  }
+ }else if(lost){
+  rankWins=0;
+  if(rankLevel>0){
+   rankLevel--;
+   alert("⬇️ خسرت رتبة! رتبتك الآن "+ranks[rankLevel].name);
+  }
+ }
+ renderRank();
+}
 
 let difficulty="easy",mode=2,formation="4-3-3";
 let running=false,scoreA=0,scoreB=0;
@@ -378,6 +492,7 @@ function save(){
  $("storeCoins").textContent=coins;
  $("storeGems").textContent=gems;
  $("duplicateCount").textContent=duplicateCards;
+ renderRank();
 }
 
 function getPlayer(id){
@@ -394,6 +509,7 @@ function saveSquad(){localStorage.setItem("adamSquad",JSON.stringify(squad))}
 initSquad();
 loadAccount();
 save();
+renderDaily();
 
 function hideAll(){
  ["home","play","club","store","gameArea"].forEach(id=>$(id).classList.add("hidden"));
@@ -402,11 +518,13 @@ function goHome(){
  running=false;
  hideAll();
  $("home").classList.remove("hidden");
+ renderDaily();
 }
 function showPlay(){
  hideAll();
  $("play").classList.remove("hidden");
  save();
+ renderRank();
 }
 function showClub(){
  hideAll();
@@ -527,17 +645,13 @@ function openMegaPack(){
   alert("الجواهر غير كافية! تحتاج "+(3000-gems)+" جوهرة إضافية.");
   return;
  }
-
  const elitePool=eliteIds.map(getPlayer).filter(Boolean);
  const chosenElite=shuffleArray(elitePool).slice(0,5);
  const chosenNormal=shuffleArray(normalPlayers).slice(0,145);
  const packPlayers=shuffleArray(chosenElite.concat(chosenNormal));
-
  gems-=3000;
-
  let newPlayers=0;
  let duplicates=0;
-
  packPlayers.forEach(p=>{
   if(!owned.includes(p.id)){
    owned.push(p.id);
@@ -546,22 +660,18 @@ function openMegaPack(){
    duplicates++;
   }
  });
-
  duplicateCards+=duplicates;
  save();
-
  $("packResults").innerHTML="";
  const title=document.createElement("h3");
  title.textContent="🎉 مبروك! فتحت الباكج";
  title.style.width="100%";
  $("packResults").appendChild(title);
-
  const summary=document.createElement("p");
  summary.style.width="100%";
  summary.textContent="عدد البطاقات: 150 | لاعبين جدد: "+newPlayers+" | مكررات: "+duplicates;
  $("packResults").appendChild(summary);
-
- packPlayers.forEach((p,index)=>{
+ packPlayers.forEach(p=>{
   const card=renderPlayerCard(p,false);
   if(chosenElite.some(e=>e.id===p.id)){
    card.style.border="3px solid #ffe34b";
@@ -569,7 +679,6 @@ function openMegaPack(){
   }
   $("packResults").appendChild(card);
  });
-
  $("packResults").scrollIntoView({behavior:"smooth",block:"start"});
  alert("تم فتح الباكج! حصلت على 150 لاعب.");
 }
@@ -1028,6 +1137,7 @@ function addXP(amount){
  save();
 }
 
+/* نهاية المباراة */
 function endMatch(reward){
  if(!running)return;
  running=false;
@@ -1035,16 +1145,28 @@ function endMatch(reward){
  keys={};
 
  if(reward){
+  dailyPlayed++;
+  dailyGoals+=scoreA;
+
   if(scoreA>scoreB){
    coins+=100;
    gems+=100;
    addXP(50);
+
+   dailyWins++;
+   dailyThreeWins++;
+
+   updateRank(true,false);
    alert("🏆 فزت بالمباراة!\nحصلت على 100 كوين و100 جوهرة و50 XP");
   }else if(scoreA===scoreB){
-   alert("انتهت المباراة بالتعادل!\nلا توجد مكافأة فوز.");
+   alert("انتهت المباراة بالتعادل!");
   }else{
+   updateRank(false,true);
    alert("انتهت المباراة بالخسارة!\nحاول مرة أخرى للفوز بالمكافآت.");
   }
+
+  saveDaily();
+  renderDaily();
  }else{
   alert("تم إنهاء المباراة بدون مكافأة.");
  }
@@ -1054,6 +1176,8 @@ function endMatch(reward){
 }
 
 drawField();
+renderRank();
+renderDaily();
 </script>
 </body>
 </html>
