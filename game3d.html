@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -45,11 +46,7 @@ h2{color:#45e08a}
 #storeCards,#packResults{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 #packResults{margin-top:15px}
 .price{color:#5b2600;font-size:13px}
-#formationPitch{
- position:relative;width:100%;max-width:650px;height:480px;margin:12px auto;
- border:3px solid #d8e8dc;border-radius:14px;overflow:hidden;
- background:repeating-linear-gradient(0deg,#237b3d 0px,#237b3d 58px,#278746 58px,#278746 116px);
-}
+#formationPitch{position:relative;width:100%;max-width:650px;height:480px;margin:12px auto;border:3px solid #d8e8dc;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(0deg,#237b3d 0px,#237b3d 58px,#278746 58px,#278746 116px)}
 .pitchLine{position:absolute;border:2px solid #ffffffa8;pointer-events:none}
 #midLine{top:0;bottom:0;left:50%;border-left:2px solid #ffffffa8}
 #centerCircle{width:105px;height:105px;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
@@ -76,49 +73,38 @@ h2{color:#45e08a}
 .mission{background:#173528;padding:10px;border-radius:10px;margin:8px 0;text-align:right}
 .missionProgress{float:left;color:#55d9ff}
 
-/* شاشة بداية ADAM FC */
-#introScreen{
- position:fixed;
- inset:0;
- z-index:99999;
- background:#07130f;
- display:flex;
- justify-content:center;
- align-items:center;
- overflow:hidden;
-}
-#introCover{
- width:100%;
- height:100%;
- object-fit:contain;
-}
-#introPlayButton{
- position:absolute;
- bottom:9%;
- left:50%;
- transform:translateX(-50%);
- width:190px;
- max-width:65%;
- padding:16px;
- border:2px solid white;
- border-radius:15px;
- background:#45e08a;
- color:#062015;
- font-size:24px;
- font-weight:bold;
- box-shadow:0 0 20px #45e08a99;
-}
-#introPlayButton:active{
- transform:translateX(-50%) scale(.95);
+/* شاشة الصورة الرئيسية */
+#introScreen{position:fixed;inset:0;z-index:99999;background:#07130f;display:flex;justify-content:center;align-items:center;overflow:hidden}
+#introImageBox{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;max-height:100vh}
+#introCover{width:100%;height:100%;object-fit:contain;display:block}
+.imageHotspot{position:absolute;background:transparent;border:0;border-radius:18px;padding:0;cursor:pointer}
+.imageHotspot:active{background:#ffffff22;transform:scale(.97)}
+.playHotspot{left:30%;top:67%;width:40%;height:17%}
+.clubHotspot{left:21%;top:85%;width:21%;height:13%}
+.storeHotspot{left:43%;top:85%;width:21%;height:13%}
+.missionsHotspot{left:66%;top:85%;width:21%;height:13%}
+
+@media(max-width:600px){
+ #formationPitch{height:400px}
+ #controls{gap:4px}
+ #joystick{width:105px;height:105px}
+ #stick{left:26px;top:26px}
+ .actionButtons{grid-template-columns:repeat(3,55px);gap:4px}
+ .actionButtons button{font-size:10px;padding:8px 2px}
 }
 </style>
 </head>
 <body>
 
-<!-- شاشة البداية -->
+<!-- الصورة الرئيسية تظهر مباشرة -->
 <section id="introScreen">
- <img id="introCover" src="cover(1).jpg" alt="ADAM FC">
- <button id="introPlayButton" onclick="enterGame()">▶ PLAY</button>
+ <div id="introImageBox">
+  <img id="introCover" src="cover(1).jpg" alt="ADAM FC">
+  <button class="imageHotspot playHotspot" onclick="showPlay()" aria-label="PLAY"></button>
+  <button class="imageHotspot clubHotspot" onclick="showClub()" aria-label="MY CLUB"></button>
+  <button class="imageHotspot storeHotspot" onclick="showStore()" aria-label="STORE"></button>
+  <button class="imageHotspot missionsHotspot" onclick="showMissions()" aria-label="MISSIONS"></button>
+ </div>
 </section>
 
 <header id="mainHeader" class="hidden">
@@ -138,7 +124,6 @@ h2{color:#45e08a}
   <p>ابدأ مشوارك وكون فريقك الخاص!</p>
   <div class="small">العب مباريات واجمع الكوينز والجواهر وافتح لاعبين جدد</div>
  </div>
-
  <div class="panel">
   <h2>👤 ACCOUNT & CLUB</h2>
   <div id="accountSetup">
@@ -167,27 +152,18 @@ h2{color:#45e08a}
    <p>CLUB: <span id="savedTeam"></span></p>
   </div>
  </div>
-
  <div class="menuButtons">
   <button onclick="showPlay()">▶ PLAY</button>
   <button onclick="showClub()">👥 MY CLUB</button>
   <button onclick="showStore()">🛒 STORE</button>
+  <button onclick="showMissions()">🏆 MISSIONS</button>
  </div>
-
  <div class="panel">
   <h2>📅 DAILY MISSIONS</h2>
   <div id="dailyMissions"></div>
   <h3 id="dailyReward" style="color:#55d9ff">💎 المكافأة: 500 جوهرة</h3>
   <button id="claimDaily" onclick="claimDailyReward()" disabled>استلام 500 جوهرة</button>
   <p class="small" id="dailyTimer"></p>
- </div>
-
- <div class="panel">
-  <h2>مميزات اللعبة</h2>
-  <p>⚽ مباريات كرة قدم</p>
-  <p>🎮 تحكم باللمس</p>
-  <p>🏆 مستويات ومكافآت</p>
-  <p>⭐ ICONS وHEROES ولاعبين مميزين</p>
  </div>
 </section>
 
@@ -207,7 +183,7 @@ h2{color:#45e08a}
   <button class="option" onclick="chooseMode(5,this)">5 VS 5</button>
   <button class="option" onclick="chooseMode(11,this)">11 VS 11</button>
   <p><button onclick="startGame()">ابدأ المباراة ⚽</button></p>
-  <button class="option" onclick="goHome()">رجوع</button>
+  <button class="option" onclick="goIntro()">رجوع للصورة الرئيسية</button>
  </div>
 </section>
 
@@ -236,7 +212,7 @@ h2{color:#45e08a}
    <button class="option" onclick="closePicker()">إغلاق</button>
   </div>
   <p><button onclick="showStore()">🛒 شراء لاعبين</button></p>
-  <p><button class="option" onclick="goHome()">رجوع</button></p>
+  <p><button class="option" onclick="goIntro()">رجوع للصورة الرئيسية</button></p>
  </div>
 </section>
 
@@ -274,7 +250,18 @@ h2{color:#45e08a}
    </div>
    <div id="packResults"></div>
   </div>
-  <p><button class="option" onclick="goHome()">رجوع</button></p>
+  <p><button class="option" onclick="goIntro()">رجوع للصورة الرئيسية</button></p>
+ </div>
+</section>
+
+<section id="missions" class="hidden">
+ <div class="panel">
+  <h2>🏆 DAILY MISSIONS</h2>
+  <div id="missionScreenList"></div>
+  <h3 style="color:#55d9ff">💎 المكافأة: 500 جوهرة</h3>
+  <button id="claimDailyMission" onclick="claimDailyReward()" disabled>استلام 500 جوهرة</button>
+  <p class="small">أكمل المهمات للحصول على المكافأة.</p>
+  <button class="option" onclick="goIntro()">رجوع للصورة الرئيسية</button>
  </div>
 </section>
 
@@ -300,11 +287,44 @@ h2{color:#45e08a}
 <script>
 const $=id=>document.getElementById(id);
 
-/* دخول اللعبة من شاشة الغلاف */
-function enterGame(){
+/* التنقل بين الصفحات */
+function hideAll(){
+ ["home","play","club","store","missions","gameArea"].forEach(id=>$(id).classList.add("hidden"));
+}
+function goIntro(){
+ running=false;
+ hideAll();
+ $("mainHeader").classList.add("hidden");
+ $("introScreen").classList.remove("hidden");
+}
+function openSection(id){
  $("introScreen").classList.add("hidden");
  $("mainHeader").classList.remove("hidden");
- $("home").classList.remove("hidden");
+ hideAll();
+ $(id).classList.remove("hidden");
+}
+function goHome(){
+ running=false;
+ openSection("home");
+ renderDaily();
+}
+function showPlay(){
+ openSection("play");
+ save();
+ renderRank();
+}
+function showClub(){
+ openSection("club");
+ renderFormation();
+}
+function showStore(){
+ openSection("store");
+ showStoreTab("players");
+ save();
+}
+function showMissions(){
+ openSection("missions");
+ renderDaily();
 }
 
 /* الحساب */
@@ -326,7 +346,6 @@ function loadAccount(){
   $("teamSelect").value=teamName;
  }
 }
-
 function saveAccount(){
  const name=$("accountInput").value.trim();
  if(!name){alert("اكتب اسم الحساب الأول!");return}
@@ -374,19 +393,14 @@ function saveDaily(){
  localStorage.setItem("adamDailyThreeWins",dailyThreeWins);
  localStorage.setItem("adamDailyClaimed",dailyClaimed?"yes":"no");
 }
-
 function checkDailyReset(){
  if(Date.now()-dailyStart>=86400000){
   dailyStart=Date.now();
-  dailyPlayed=0;
-  dailyWins=0;
-  dailyGoals=0;
-  dailyThreeWins=0;
+  dailyPlayed=0;dailyWins=0;dailyGoals=0;dailyThreeWins=0;
   dailyClaimed=false;
   saveDaily();
  }
 }
-
 function renderDaily(){
  checkDailyReset();
  const missions=[
@@ -395,19 +409,20 @@ function renderDaily(){
   ["سجّل 3 أهداف",dailyGoals,3],
   ["اكسب 3 مباريات",dailyThreeWins,3]
  ];
- $("dailyMissions").innerHTML=missions.map(m=>`
+ const html=missions.map(m=>`
   <div class="mission">
    ${m[1]>=m[2]?"✅":"⚽"} ${m[0]}
    <span class="missionProgress">${Math.min(m[1],m[2])}/${m[2]}</span>
-  </div>
- `).join("");
-
+  </div>`).join("");
+ $("dailyMissions").innerHTML=html;
+ $("missionScreenList").innerHTML=html;
  const completed=missions.every(m=>m[1]>=m[2]);
  $("claimDaily").disabled=!completed||dailyClaimed;
  $("claimDaily").textContent=dailyClaimed?"تم استلام المكافأة ✓":"استلام 500 جوهرة";
  $("dailyReward").textContent=dailyClaimed?"🎉 حصلت على 500 جوهرة":"💎 المكافأة: 500 جوهرة";
+ $("claimDailyMission").disabled=!completed||dailyClaimed;
+ $("claimDailyMission").textContent=dailyClaimed?"تم استلام المكافأة ✓":"استلام 500 جوهرة";
 }
-
 function claimDailyReward(){
  checkDailyReset();
  if(dailyClaimed)return;
@@ -415,10 +430,12 @@ function claimDailyReward(){
  gems+=500;
  dailyClaimed=true;
  saveDaily();
+ save();
  renderDaily();
  alert("مبروك! حصلت على 500 جوهرة 💎");
 }
 
+/* الرتب */
 function renderRank(){
  const r=ranks[rankLevel]||ranks[0];
  $("rankBadge").textContent=r.icon+" "+r.en;
@@ -426,7 +443,6 @@ function renderRank(){
  localStorage.setItem("adamRank",rankLevel);
  localStorage.setItem("adamRankWins",rankWins);
 }
-
 function updateRank(won,lost){
  if(won){
   rankWins++;
@@ -435,9 +451,7 @@ function updateRank(won,lost){
    if(rankLevel<ranks.length-1){
     rankLevel++;
     alert("🏆 مبروك! ترقيت إلى رتبة "+ranks[rankLevel].name);
-   }else{
-    rankWins=3;
-   }
+   }else rankWins=3;
   }
  }else if(lost){
   rankWins=0;
@@ -449,6 +463,7 @@ function updateRank(won,lost){
  renderRank();
 }
 
+/* إعدادات المباراة */
 let difficulty="easy",mode=2,formation="4-3-3";
 let running=false,scoreA=0,scoreB=0;
 let matchDuration=120,matchStart=0;
@@ -479,33 +494,19 @@ const market=[
 {id:"bellingham",name:"Jude Bellingham",ar:"جود بيلينجهام",rating:93,pos:"CM",price:850,cat:"special"}
 ];
 
-/* إنشاء مجموعة كبيرة من اللاعبين العاديين */
 const normalPlayers=[];
 const normalPositions=["GK","CB","LB","RB","CDM","CM","CAM","LW","RW","ST"];
 for(let i=1;i<=300;i++){
- const id="academy_"+i;
- const pos=normalPositions[(i-1)%normalPositions.length];
  const rating=65+((i*7)%18);
- const p={
-  id,
-  name:"Academy Player "+String(i).padStart(3,"0"),
-  ar:"لاعب ناشئ "+i,
-  rating,
-  pos,
-  price:150+rating*3,
-  cat:"normal"
- };
+ const p={id:"academy_"+i,name:"Academy Player "+String(i).padStart(3,"0"),ar:"لاعب ناشئ "+i,rating,pos:normalPositions[(i-1)%10],price:150+rating*3,cat:"normal"};
  normalPlayers.push(p);
  market.push(p);
 }
-
 const eliteIds=["ronaldo","messi","pele","maradona","zidane","ronaldinho","gullit","henry","ginola","yaya","diNatale","gomez","mbappe","haaland","vinicius","salah","bellingham"];
-
 const starters=[
 {id:"adam",name:"ADAM",ar:"لاعب أساسي",rating:80,pos:"ST",cat:"special"},
 {id:"starter",name:"PLAYER",ar:"لاعب أساسي",rating:80,pos:"CM",cat:"special"}
 ];
-
 const positions={
 "4-3-3":[
 {pos:"GK",x:50,y:91},{pos:"LB",x:17,y:72},{pos:"CB",x:39,y:76},{pos:"CB",x:61,y:76},{pos:"RB",x:83,y:72},
@@ -520,11 +521,8 @@ const positions={
 {pos:"CDM",x:37,y:60},{pos:"CDM",x:63,y:60},
 {pos:"CAM",x:50,y:42},{pos:"LW",x:19,y:30},{pos:"RW",x:81,y:30},{pos:"ST",x:50,y:17}]
 };
+let squad={},selectedSlot=-1;
 
-let squad={};
-let selectedSlot=-1;
-
-/* حفظ العملات والبيانات */
 function save(){
  localStorage.setItem("adamCoins",coins);
  localStorage.setItem("adamGems",gems);
@@ -541,50 +539,19 @@ function save(){
  $("duplicateCount").textContent=duplicateCards;
  renderRank();
 }
-
-function getPlayer(id){
- return market.find(p=>p.id===id)||starters.find(p=>p.id===id);
-}
-
+function getPlayer(id){return market.find(p=>p.id===id)||starters.find(p=>p.id===id)}
 function initSquad(){
  let saved=localStorage.getItem("adamSquad");
  if(saved){try{squad=JSON.parse(saved)}catch(e){squad={}}}
  if(!Object.keys(squad).length)squad={"0":"adam","9":"starter"};
 }
 function saveSquad(){localStorage.setItem("adamSquad",JSON.stringify(squad))}
-
 initSquad();
 loadAccount();
 save();
 renderDaily();
 
-function hideAll(){
- ["home","play","club","store","gameArea"].forEach(id=>$(id).classList.add("hidden"));
-}
-function goHome(){
- running=false;
- hideAll();
- $("home").classList.remove("hidden");
- renderDaily();
-}
-function showPlay(){
- hideAll();
- $("play").classList.remove("hidden");
- save();
- renderRank();
-}
-function showClub(){
- hideAll();
- $("club").classList.remove("hidden");
- renderFormation();
-}
-function showStore(){
- hideAll();
- $("store").classList.remove("hidden");
- showStoreTab("players");
- save();
-}
-
+/* اختيار المباراة */
 function chooseDifficulty(d,b){
  difficulty=d;
  document.querySelectorAll("#play .option").forEach(x=>x.classList.remove("active"));
@@ -598,19 +565,18 @@ function chooseMode(n,b){
  b.classList.add("active");
 }
 
+/* التشكيلة */
 function setFormation(f){
  formation=f;
  $("formationName").textContent=f;
  renderFormation();
 }
-
 function cardClass(cat){
  if(cat==="icons")return "iconCard";
  if(cat==="heroes")return "heroCard";
  if(cat==="normal")return "normalCard";
  return "specialCard";
 }
-
 function renderPlayerCard(p,withButton){
  let div=document.createElement("div");
  div.className="playerCard "+cardClass(p.cat||"special");
@@ -624,18 +590,13 @@ function renderPlayerCard(p,withButton){
  if(withButton)div.querySelector("button").onclick=()=>buyPlayer(p.id);
  return div;
 }
-
-/* تبويبات المتجر */
 function showStoreTab(tab){
  $("playersView").classList.toggle("hidden",tab!=="players");
  $("packsView").classList.toggle("hidden",tab!=="packs");
  if(tab==="players")showCategory("all");
 }
-
-let currentStoreList=[];
-let storePage=0;
+let currentStoreList=[],storePage=0;
 const STORE_PAGE_SIZE=30;
-
 function showCategory(category){
  $("storeCards").innerHTML="";
  $("loadMorePlayers").classList.add("hidden");
@@ -643,7 +604,6 @@ function showCategory(category){
  storePage=0;
  loadMorePlayers();
 }
-
 function loadMorePlayers(){
  const start=storePage*STORE_PAGE_SIZE;
  const end=Math.min(start+STORE_PAGE_SIZE,currentStoreList.length);
@@ -658,13 +618,8 @@ function loadMorePlayers(){
   $("storeCards").appendChild(card);
  }
  storePage++;
- if(end<currentStoreList.length){
-  $("loadMorePlayers").classList.remove("hidden");
- }else{
-  $("loadMorePlayers").classList.add("hidden");
- }
+ $("loadMorePlayers").classList.toggle("hidden",end>=currentStoreList.length);
 }
-
 function buyPlayer(id){
  let p=market.find(x=>x.id===id);
  if(!p)return;
@@ -676,8 +631,6 @@ function buyPlayer(id){
  showCategory("all");
  alert("مبروك! اشتريت "+p.name+" وأصبح في MY CLUB");
 }
-
-/* فتح الباكج */
 function shuffleArray(arr){
  const copy=arr.slice();
  for(let i=copy.length-1;i>0;i--){
@@ -686,26 +639,17 @@ function shuffleArray(arr){
  }
  return copy;
 }
-
 function openMegaPack(){
- if(gems<3000){
-  alert("الجواهر غير كافية! تحتاج "+(3000-gems)+" جوهرة إضافية.");
-  return;
- }
+ if(gems<3000){alert("الجواهر غير كافية! تحتاج "+(3000-gems)+" جوهرة إضافية.");return}
  const elitePool=eliteIds.map(getPlayer).filter(Boolean);
  const chosenElite=shuffleArray(elitePool).slice(0,5);
  const chosenNormal=shuffleArray(normalPlayers).slice(0,145);
  const packPlayers=shuffleArray(chosenElite.concat(chosenNormal));
  gems-=3000;
- let newPlayers=0;
- let duplicates=0;
+ let newPlayers=0,duplicates=0;
  packPlayers.forEach(p=>{
-  if(!owned.includes(p.id)){
-   owned.push(p.id);
-   newPlayers++;
-  }else{
-   duplicates++;
-  }
+  if(!owned.includes(p.id)){owned.push(p.id);newPlayers++}
+  else duplicates++;
  });
  duplicateCards+=duplicates;
  save();
@@ -730,7 +674,7 @@ function openMegaPack(){
  alert("تم فتح الباكج! حصلت على 150 لاعب.");
 }
 
-/* التشكيلة */
+/* عرض التشكيلة */
 function renderFormation(){
  $("formationName").textContent=formation;
  const slots=positions[formation];
@@ -755,7 +699,6 @@ function renderFormation(){
  });
  $("teamRating").textContent=count?Math.round(total/count):0;
 }
-
 function openPicker(index){
  selectedSlot=index;
  $("pickTitle").textContent="اختر لاعباً لمركز "+positions[formation][index].pos;
@@ -770,7 +713,6 @@ function openPicker(index){
   $("pickList").appendChild(div);
  });
 }
-
 function putPlayer(index,id){
  for(let k in squad){if(squad[k]===id)delete squad[k]}
  squad[index]=id;
@@ -783,100 +725,70 @@ function closePicker(){
  selectedSlot=-1;
 }
 
-/* إعداد المباراة */
+/* تجهيز الفريق والمباراة */
 function makeTeam(team){
  const arr=[];
- const count=mode;
- for(let i=0;i<count;i++){
+ for(let i=0;i<mode;i++){
   let x,y;
-  if(team===0){
-   x=100+(i%4)*65;
-   y=H/2+(Math.floor(i/4)-1)*95;
-  }else{
-   x=800-(i%4)*65;
-   y=H/2+(Math.floor(i/4)-1)*95;
-  }
+  if(team===0){x=100+(i%4)*65;y=H/2+(Math.floor(i/4)-1)*95}
+  else{x=800-(i%4)*65;y=H/2+(Math.floor(i/4)-1)*95}
   arr.push({x,y,homeX:x,homeY:y,team,number:i+1,speed:team===0?2.5:2.1});
  }
  return arr;
 }
-
 function startGame(){
  hideAll();
  $("gameArea").classList.remove("hidden");
- scoreA=0;
- scoreB=0;
+ scoreA=0;scoreB=0;
  playersA=makeTeam(0);
  playersB=makeTeam(1);
  active=0;
  ball={x:450,y:253,vx:0,vy:0,owner:null,passTarget:null};
- running=true;
- keys={};
+ running=true;keys={};
  matchStart=Date.now();
  $("timer").textContent="02:00";
  updateScore();
  lastTime=0;
  requestAnimationFrame(loop);
 }
-
-function updateScore(){
- $("score").textContent=accountName+" "+scoreA+" - "+scoreB+" CPU";
-}
-
+function updateScore(){$("score").textContent=accountName+" "+scoreA+" - "+scoreB+" CPU"}
 function updateTimer(){
  let elapsed=Math.floor((Date.now()-matchStart)/1000);
  let remaining=Math.max(0,matchDuration-elapsed);
- let mins=Math.floor(remaining/60);
- let secs=remaining%60;
- $("timer").textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
+ $("timer").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
  return remaining;
 }
-
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-
 function moveToward(p,x,y,speed){
  let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);
  if(d>2){p.x+=dx/d*speed;p.y+=dy/d*speed}
- p.x=clamp(p.x,25,W-25);
- p.y=clamp(p.y,25,H-25);
+ p.x=clamp(p.x,25,W-25);p.y=clamp(p.y,25,H-25);
 }
-
 function activePlayer(){return playersA[active]}
-
 function updatePlayer(){
- let p=activePlayer();
- if(!p)return;
+ let p=activePlayer();if(!p)return;
  let speed=sprinting?4.3:2.7;
  if(Date.now()<skillUntil)speed=4.8;
  if(keys.left)p.x-=speed;
  if(keys.right)p.x+=speed;
  if(keys.up)p.y-=speed;
  if(keys.down)p.y+=speed;
- p.x=clamp(p.x,25,W-25);
- p.y=clamp(p.y,25,H-25);
+ p.x=clamp(p.x,25,W-25);p.y=clamp(p.y,25,H-25);
  if(ball.owner===p){ball.x=p.x+12;ball.y=p.y}
 }
-
 function aiTeam(team){
  team.forEach(p=>{
   if(p===activePlayer()&&p.team===0)return;
   let tx=p.homeX,ty=p.homeY,owner=ball.owner;
   if(owner===p){
-   tx=p.team===1?150:750;
-   ty=253;
+   tx=p.team===1?150:750;ty=253;
    moveToward(p,tx,ty,p.speed*(difficulty==="hard"?1.5:1.1));
-   ball.x=p.x+(p.team===1?-12:12);
-   ball.y=p.y;
-   return;
+   ball.x=p.x+(p.team===1?-12:12);ball.y=p.y;return;
   }
   if(owner){
-   if(p.team!==owner.team&&dist(p,owner)<260){
-    tx=owner.x;ty=owner.y;
-   }else if(p.team===owner.team){
-    tx=p.homeX+(owner.x-p.homeX)*.22;
-    ty=p.homeY+(owner.y-p.homeY)*.22;
-   }
+   if(p.team!==owner.team&&dist(p,owner)<260){tx=owner.x;ty=owner.y}
+   else if(p.team===owner.team){tx=p.homeX+(owner.x-p.homeX)*.22;ty=p.homeY+(owner.y-p.homeY)*.22}
   }else{
    const nearest=team.reduce((a,b)=>dist(a,ball)<dist(b,ball)?a:b);
    if(p===nearest){tx=ball.x;ty=ball.y}
@@ -884,38 +796,22 @@ function aiTeam(team){
   moveToward(p,tx,ty,p.speed);
  });
 }
-
 function updateBall(){
  if(ball.owner){
-  ball.x=ball.owner.x+(ball.owner.team===0?12:-12);
-  ball.y=ball.owner.y;
+  ball.x=ball.owner.x+(ball.owner.team===0?12:-12);ball.y=ball.owner.y;
  }else{
-  ball.x+=ball.vx;
-  ball.y+=ball.vy;
-  ball.vx*=.985;
-  ball.vy*=.985;
+  ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=.985;ball.vy*=.985;
   if(ball.x<20||ball.x>W-20)ball.vx*=-.7;
   if(ball.y<20||ball.y>H-20)ball.vy*=-.7;
-  ball.x=clamp(ball.x,20,W-20);
-  ball.y=clamp(ball.y,20,H-20);
-
+  ball.x=clamp(ball.x,20,W-20);ball.y=clamp(ball.y,20,H-20);
   if(ball.passTarget){
    const target=ball.passTarget;
-   if(dist(target,ball)<28){
-    ball.owner=target;
-    ball.passTarget=null;
-    ball.vx=0;
-    ball.vy=0;
-    active=playersA.indexOf(target);
-   }
+   if(dist(target,ball)<28){ball.owner=target;ball.passTarget=null;ball.vx=0;ball.vy=0;active=playersA.indexOf(target)}
   }
-
-  if(!ball.owner&&!ball.passTarget){
-   if(Math.abs(ball.vx)+Math.abs(ball.vy)<.3){
-    const all=playersA.concat(playersB);
-    const nearest=all.reduce((a,b)=>dist(a,ball)<dist(b,ball)?a:b);
-    if(dist(nearest,ball)<25)ball.owner=nearest;
-   }
+  if(!ball.owner&&!ball.passTarget&&Math.abs(ball.vx)+Math.abs(ball.vy)<.3){
+   const all=playersA.concat(playersB);
+   const nearest=all.reduce((a,b)=>dist(a,ball)<dist(b,ball)?a:b);
+   if(dist(nearest,ball)<25)ball.owner=nearest;
   }
  }
  if(!ball.owner&&!ball.passTarget){
@@ -923,423 +819,182 @@ function updateBall(){
   if(near.length)ball.owner=near[0];
  }
 }
-
 function cpuActions(){
  const carrier=ball.owner;
  if(!carrier||carrier.team!==1)return;
  if(carrier.x<280&&Math.abs(carrier.y-H/2)<100){
-  ball.owner=null;
-  ball.vx=-7;
-  ball.vy=(H/2-carrier.y)*.035;
- }else{
-  moveToward(carrier,90,H/2,carrier.speed*.85);
- }
+  ball.owner=null;ball.vx=-7;ball.vy=(H/2-carrier.y)*.035;
+ }else moveToward(carrier,90,H/2,carrier.speed*.85);
 }
-
-/* أزرار اللعب */
-function getBallHolderA(){
- if(ball.owner&&playersA.includes(ball.owner))return ball.owner;
- return null;
-}
-
+function getBallHolderA(){return ball.owner&&playersA.includes(ball.owner)?ball.owner:null}
 function passBall(){
  if(!playersA.length)return;
- let p=getBallHolderA()||activePlayer();
- if(!p)return;
- const mates=playersA.filter(q=>q!==p);
- if(!mates.length)return;
- mates.sort((a,b)=>{
-  const scoreA=(a.x-p.x)*2-Math.abs(a.y-p.y)*.65;
-  const scoreB=(b.x-p.x)*2-Math.abs(b.y-p.y)*.65;
-  return scoreB-scoreA;
- });
- const target=mates[0];
- active=playersA.indexOf(p);
- const dx=target.x-p.x;
- const dy=target.y-p.y;
- const d=Math.hypot(dx,dy)||1;
- ball.owner=null;
- ball.passTarget=target;
- ball.x=p.x+12;
- ball.y=p.y;
- ball.vx=dx/d*10;
- ball.vy=dy/d*10;
+ let p=getBallHolderA()||activePlayer();if(!p)return;
+ const mates=playersA.filter(q=>q!==p);if(!mates.length)return;
+ mates.sort((a,b)=>((b.x-p.x)*2-Math.abs(b.y-p.y)*.65)-((a.x-p.x)*2-Math.abs(a.y-p.y)*.65));
+ const target=mates[0];active=playersA.indexOf(p);
+ const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;
+ ball.owner=null;ball.passTarget=target;ball.x=p.x+12;ball.y=p.y;ball.vx=dx/d*10;ball.vy=dy/d*10;
 }
-
 function shootBall(){
- let p=getBallHolderA();
- if(!p){trySteal();return}
- active=playersA.indexOf(p);
- ball.owner=null;
- ball.passTarget=null;
- ball.x=p.x+12;
- ball.y=p.y;
+ let p=getBallHolderA();if(!p){trySteal();return}
+ active=playersA.indexOf(p);ball.owner=null;ball.passTarget=null;
+ ball.x=p.x+12;ball.y=p.y;
  const dx=W-p.x,dy=H/2-p.y,d=Math.hypot(dx,dy)||1;
- ball.vx=dx/d*13;
- ball.vy=dy/d*13;
+ ball.vx=dx/d*13;ball.vy=dy/d*13;
 }
-
 function trySteal(){
- const p=activePlayer();
- if(!p)return;
+ const p=activePlayer();if(!p)return;
  if(ball.owner&&ball.owner.team===1){
-  if(dist(p,ball.owner)<75){
-   ball.owner=p;
-   ball.passTarget=null;
-   ball.vx=0;
-   ball.vy=0;
-  }
- }else if(!ball.owner&&!ball.passTarget&&dist(p,ball)<45){
-  ball.owner=p;
-  ball.vx=0;
-  ball.vy=0;
- }
+  if(dist(p,ball.owner)<75){ball.owner=p;ball.passTarget=null;ball.vx=0;ball.vy=0}
+ }else if(!ball.owner&&!ball.passTarget&&dist(p,ball)<45){ball.owner=p;ball.vx=0;ball.vy=0}
 }
-
 function switchPlayer(){
  if(!playersA.length)return;
  let nearest=0,best=Infinity;
- playersA.forEach((p,i)=>{
-  const d=dist(p,ball);
-  if(d<best){best=d;nearest=i}
- });
+ playersA.forEach((p,i)=>{const d=dist(p,ball);if(d<best){best=d;nearest=i}});
  active=nearest;
 }
-
 function skillMove(){
- const p=activePlayer();
- if(!p)return;
+ const p=activePlayer();if(!p)return;
  if(ball.owner!==p){trySteal();return}
  skillUntil=Date.now()+700;
  p.x=clamp(p.x+38,25,W-25);
  p.y=clamp(p.y+(H/2-p.y)*.12,25,H-25);
- ball.x=p.x+12;
- ball.y=p.y;
+ ball.x=p.x+12;ball.y=p.y;
 }
-
 function checkGoal(){
- if(ball.x<25&&ball.y>190&&ball.y<316){
-  scoreB++;
-  resetAfterGoal();
-  updateScore();
- }else if(ball.x>875&&ball.y>190&&ball.y<316){
-  scoreA++;
-  coins+=20;
-  save();
-  resetAfterGoal();
-  updateScore();
- }
+ if(ball.x<25&&ball.y>190&&ball.y<316){scoreB++;resetAfterGoal();updateScore()}
+ else if(ball.x>875&&ball.y>190&&ball.y<316){scoreA++;coins+=20;save();resetAfterGoal();updateScore()}
 }
-
 function resetAfterGoal(){
  ball={x:450,y:253,vx:0,vy:0,owner:null,passTarget:null};
- playersA=makeTeam(0);
- playersB=makeTeam(1);
- active=0;
+ playersA=makeTeam(0);playersB=makeTeam(1);active=0;
 }
 
-/* ملعب ADAM FC */
+/* رسم الملعب */
 function drawField(){
  ctx.clearRect(0,0,W,H);
  let sky=ctx.createLinearGradient(0,0,0,H);
- sky.addColorStop(0,"#071426");
- sky.addColorStop(.55,"#142b35");
- sky.addColorStop(1,"#06140d");
- ctx.fillStyle=sky;
- ctx.fillRect(0,0,W,H);
-
- ctx.fillStyle="#182632";
- ctx.fillRect(0,0,W,75);
- for(let row=0;row<4;row++){
-  ctx.fillStyle=row%2?"#263b49":"#1b2d3a";
-  ctx.fillRect(0,8+row*15,W,13);
- }
+ sky.addColorStop(0,"#071426");sky.addColorStop(.55,"#142b35");sky.addColorStop(1,"#06140d");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#182632";ctx.fillRect(0,0,W,75);
+ for(let row=0;row<4;row++){ctx.fillStyle=row%2?"#263b49":"#1b2d3a";ctx.fillRect(0,8+row*15,W,13)}
  for(let i=0;i<650;i++){
-  let x=(i*47)%W;
-  let y=8+((i*29)%62);
-  let colors=["#e9e9e9","#d33b35","#e5c94c","#2478c9","#36a76a","#aaaaaa"];
-  ctx.fillStyle=colors[i%colors.length];
+  let x=(i*47)%W,y=8+((i*29)%62);
+  ctx.fillStyle=["#e9e9e9","#d33b35","#e5c94c","#2478c9","#36a76a","#aaaaaa"][i%6];
   ctx.fillRect(x,y,3,4);
  }
  for(let side=0;side<2;side++){
-  let x=side===0?0:W-48;
-  ctx.fillStyle="#1b303c";
-  ctx.fillRect(x,75,48,350);
+  let x=side===0?0:W-48;ctx.fillStyle="#1b303c";ctx.fillRect(x,75,48,350);
   for(let i=0;i<180;i++){
-   let px=x+((i*13)%45);
-   let py=80+((i*37)%335);
    ctx.fillStyle=["#ddd","#e33","#e6c64c","#2879c5","#43a36c"][i%5];
-   ctx.fillRect(px,py,3,4);
+   ctx.fillRect(x+((i*13)%45),80+((i*37)%335),3,4);
   }
  }
  for(let side=0;side<2;side++){
   let x=side===0?35:865;
   let glow=ctx.createRadialGradient(x,75,5,x,75,150);
-  glow.addColorStop(0,"#ffffff55");
-  glow.addColorStop(1,"#ffffff00");
-  ctx.fillStyle=glow;
-  ctx.fillRect(x-150,0,300,220);
+  glow.addColorStop(0,"#ffffff55");glow.addColorStop(1,"#ffffff00");
+  ctx.fillStyle=glow;ctx.fillRect(x-150,0,300,220);
   ctx.fillStyle="#e9f5ff";
-  for(let i=0;i<5;i++){
-   ctx.beginPath();
-   ctx.arc(x-15+i*7,55,3,0,Math.PI*2);
-   ctx.fill();
-  }
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x-15+i*7,55,3,0,Math.PI*2);ctx.fill()}
  }
  let grass=ctx.createLinearGradient(0,80,0,475);
- grass.addColorStop(0,"#319b4e");
- grass.addColorStop(1,"#12612f");
- ctx.fillStyle=grass;
- ctx.fillRect(35,80,830,395);
- for(let i=0;i<10;i++){
-  ctx.fillStyle=i%2?"#278b43":"#31994b";
-  ctx.fillRect(35+i*83,80,83,395);
- }
- ctx.save();
- ctx.globalAlpha=.12;
- ctx.strokeStyle="#d6ffd9";
- ctx.lineWidth=1;
- for(let y=90;y<475;y+=9){
-  ctx.beginPath();
-  ctx.moveTo(38,y);
-  ctx.lineTo(862,y);
-  ctx.stroke();
- }
- ctx.restore();
- ctx.strokeStyle="#ffffff";
- ctx.lineWidth=3;
- ctx.strokeRect(35,80,830,395);
- ctx.beginPath();
- ctx.moveTo(450,80);
- ctx.lineTo(450,475);
- ctx.stroke();
- ctx.beginPath();
- ctx.arc(450,277,65,0,Math.PI*2);
- ctx.stroke();
- ctx.fillStyle="#fff";
- ctx.beginPath();
- ctx.arc(450,277,4,0,Math.PI*2);
- ctx.fill();
- ctx.strokeRect(35,175,125,205);
- ctx.strokeRect(740,175,125,205);
- ctx.strokeRect(35,225,52,105);
- ctx.strokeRect(813,225,52,105);
- ctx.beginPath();
- ctx.arc(120,277,3,0,Math.PI*2);
- ctx.arc(780,277,3,0,Math.PI*2);
- ctx.fill();
- ctx.beginPath();
- ctx.arc(120,277,48,-Math.PI/2,Math.PI/2);
- ctx.stroke();
- ctx.beginPath();
- ctx.arc(780,277,48,Math.PI/2,Math.PI*1.5);
- ctx.stroke();
+ grass.addColorStop(0,"#319b4e");grass.addColorStop(1,"#12612f");
+ ctx.fillStyle=grass;ctx.fillRect(35,80,830,395);
+ for(let i=0;i<10;i++){ctx.fillStyle=i%2?"#278b43":"#31994b";ctx.fillRect(35+i*83,80,83,395)}
+ ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(35,80,830,395);
+ ctx.beginPath();ctx.moveTo(450,80);ctx.lineTo(450,475);ctx.stroke();
+ ctx.beginPath();ctx.arc(450,277,65,0,Math.PI*2);ctx.stroke();
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(450,277,4,0,Math.PI*2);ctx.fill();
+ ctx.strokeRect(35,175,125,205);ctx.strokeRect(740,175,125,205);
+ ctx.strokeRect(35,225,52,105);ctx.strokeRect(813,225,52,105);
+ ctx.beginPath();ctx.arc(120,277,3,0,Math.PI*2);ctx.arc(780,277,3,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(120,277,48,-Math.PI/2,Math.PI/2);ctx.stroke();
+ ctx.beginPath();ctx.arc(780,277,48,Math.PI/2,Math.PI*1.5);ctx.stroke();
  for(let side=0;side<2;side++){
-  for(let top=0;top<2;top++){
-   let x=side===0?35:865;
-   let y=top?80:475;
-   ctx.beginPath();
-   ctx.arc(x,y,13,0,Math.PI*2);
-   ctx.stroke();
-  }
+  let x=side===0?35:865;
+  ctx.fillStyle="#e9edf0";ctx.fillRect(x===35?8:865,235,27,84);
+  ctx.strokeStyle="#fff";ctx.strokeRect(x===35?8:865,235,27,84);
  }
- ctx.fillStyle="#e9edf0";
- ctx.fillRect(8,235,27,84);
- ctx.strokeStyle="#fff";
- ctx.lineWidth=3;
- ctx.strokeRect(8,235,27,84);
- ctx.strokeStyle="#ffffff99";
- ctx.lineWidth=1;
- for(let y=240;y<320;y+=10){
-  ctx.beginPath();ctx.moveTo(8,y);ctx.lineTo(35,y);ctx.stroke();
- }
- for(let x=13;x<35;x+=7){
-  ctx.beginPath();ctx.moveTo(x,235);ctx.lineTo(x,319);ctx.stroke();
- }
- ctx.fillStyle="#e9edf0";
- ctx.fillRect(865,235,27,84);
- ctx.strokeStyle="#fff";
- ctx.lineWidth=3;
- ctx.strokeRect(865,235,27,84);
- ctx.strokeStyle="#ffffff99";
- ctx.lineWidth=1;
- for(let y=240;y<320;y+=10){
-  ctx.beginPath();ctx.moveTo(865,y);ctx.lineTo(892,y);ctx.stroke();
- }
- for(let x=870;x<892;x+=7){
-  ctx.beginPath();ctx.moveTo(x,235);ctx.lineTo(x,319);ctx.stroke();
- }
- ctx.shadowColor="#ffffff55";
- ctx.shadowBlur=8;
- ctx.strokeStyle="#ffffff";
- ctx.lineWidth=2;
- ctx.strokeRect(35,80,830,395);
- ctx.shadowBlur=0;
 }
-
-/* رسم اللاعبين */
 function drawPlayer(p,isActive){
- ctx.save();
- ctx.translate(p.x,p.y);
- ctx.fillStyle="#0008";
- ctx.beginPath();
- ctx.ellipse(2,18,15,6,0,0,Math.PI*2);
- ctx.fill();
+ ctx.save();ctx.translate(p.x,p.y);
+ ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(2,18,15,6,0,0,Math.PI*2);ctx.fill();
  let shirt=p.team===0?"#f5f5f5":"#e53935";
  let shorts=p.team===0?"#1769aa":"#252525";
- ctx.strokeStyle="#202020";
- ctx.lineWidth=5;
- ctx.lineCap="round";
- ctx.beginPath();
- ctx.moveTo(-5,10);ctx.lineTo(-7,20);
- ctx.moveTo(5,10);ctx.lineTo(8,20);
- ctx.stroke();
- ctx.fillStyle="#111";
- ctx.fillRect(-11,18,8,4);
- ctx.fillRect(5,18,8,4);
- ctx.fillStyle=shorts;
- ctx.fillRect(-9,5,18,9);
- ctx.fillStyle=shirt;
- ctx.beginPath();
- ctx.roundRect(-10,-9,20,18,5);
- ctx.fill();
- ctx.fillRect(-14,-7,5,9);
- ctx.fillRect(9,-7,5,9);
- ctx.fillStyle=p.team===0?"#1769aa":"#fff";
- ctx.fillRect(-2,-7,4,12);
- ctx.fillStyle="#d9a47d";
- ctx.beginPath();
- ctx.arc(0,-15,7,0,Math.PI*2);
- ctx.fill();
- ctx.fillStyle="#29201b";
- ctx.beginPath();
- ctx.arc(0,-18,7,Math.PI,Math.PI*2);
- ctx.fill();
- ctx.fillStyle=p.team===0?"#111":"#fff";
- ctx.font="bold 8px Arial";
- ctx.textAlign="center";
- ctx.fillText(p.number,0,3);
+ ctx.strokeStyle="#202020";ctx.lineWidth=5;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(-5,10);ctx.lineTo(-7,20);ctx.moveTo(5,10);ctx.lineTo(8,20);ctx.stroke();
+ ctx.fillStyle="#111";ctx.fillRect(-11,18,8,4);ctx.fillRect(5,18,8,4);
+ ctx.fillStyle=shorts;ctx.fillRect(-9,5,18,9);
+ ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-10,-9,20,18,5);ctx.fill();
+ ctx.fillRect(-14,-7,5,9);ctx.fillRect(9,-7,5,9);
+ ctx.fillStyle="#d9a47d";ctx.beginPath();ctx.arc(0,-15,7,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#29201b";ctx.beginPath();ctx.arc(0,-18,7,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle=p.team===0?"#111":"#fff";ctx.font="bold 8px Arial";ctx.textAlign="center";ctx.fillText(p.number,0,3);
  if(isActive){
-  ctx.strokeStyle="#ffe34b";
-  ctx.lineWidth=3;
-  ctx.beginPath();
-  ctx.ellipse(0,1,20,25,0,0,Math.PI*2);
-  ctx.stroke();
-  ctx.fillStyle="#ffe34b";
-  ctx.font="bold 13px Arial";
-  ctx.fillText("▼",0,-31);
+  ctx.strokeStyle="#ffe34b";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,1,20,25,0,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle="#ffe34b";ctx.font="bold 13px Arial";ctx.fillText("▼",0,-31);
  }
  ctx.restore();
 }
-
-/* رسم الكرة */
 function drawBall(){
- ctx.fillStyle="#0008";
- ctx.beginPath();
- ctx.ellipse(ball.x+3,ball.y+7,8,4,0,0,Math.PI*2);
- ctx.fill();
+ ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(ball.x+3,ball.y+7,8,4,0,0,Math.PI*2);ctx.fill();
  let g=ctx.createRadialGradient(ball.x-3,ball.y-4,1,ball.x,ball.y,9);
- g.addColorStop(0,"#ffffff");
- g.addColorStop(1,"#c9c9c9");
- ctx.fillStyle=g;
- ctx.beginPath();
- ctx.arc(ball.x,ball.y,8,0,Math.PI*2);
- ctx.fill();
- ctx.strokeStyle="#111";
- ctx.lineWidth=1.5;
- ctx.stroke();
- ctx.fillStyle="#222";
- ctx.beginPath();
- ctx.arc(ball.x,ball.y,2.5,0,Math.PI*2);
- ctx.fill();
- ctx.beginPath();
- ctx.arc(ball.x-4,ball.y-2,1.5,0,Math.PI*2);
- ctx.arc(ball.x+4,ball.y+2,1.5,0,Math.PI*2);
- ctx.fill();
+ g.addColorStop(0,"#fff");g.addColorStop(1,"#c9c9c9");
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(ball.x,ball.y,8,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#111";ctx.lineWidth=1.5;ctx.stroke();
+ ctx.fillStyle="#222";ctx.beginPath();ctx.arc(ball.x,ball.y,2.5,0,Math.PI*2);ctx.fill();
 }
-
 function draw(){
  drawField();
  playersA.forEach((p,i)=>drawPlayer(p,i===active));
  playersB.forEach(p=>drawPlayer(p,false));
  drawBall();
 }
-
 function loop(time){
  if(!running)return;
- if(updateTimer()<=0){
-  endMatch(true);
-  return;
- }
+ if(updateTimer()<=0){endMatch(true);return}
  lastTime=time;
- updatePlayer();
- aiTeam(playersA);
- aiTeam(playersB);
- updateBall();
- cpuActions();
- checkGoal();
- draw();
+ updatePlayer();aiTeam(playersA);aiTeam(playersB);updateBall();cpuActions();checkGoal();draw();
  requestAnimationFrame(loop);
 }
 
 /* عصا التحكم */
-const joystick=$("joystick");
-const stick=$("stick");
+const joystick=$("joystick"),stick=$("stick");
 let joyActive=false;
-
 function joystickMove(e){
  const r=joystick.getBoundingClientRect();
- let dx=e.clientX-(r.left+r.width/2);
- let dy=e.clientY-(r.top+r.height/2);
+ let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
  const max=42,d=Math.hypot(dx,dy);
  if(d>max){dx=dx/d*max;dy=dy/d*max}
- stick.style.left=(35+dx)+"px";
- stick.style.top=(35+dy)+"px";
- keys.left=dx<-10;
- keys.right=dx>10;
- keys.up=dy<-10;
- keys.down=dy>10;
+ const base=(125-48)/2;
+ stick.style.left=(base+dx)+"px";stick.style.top=(base+dy)+"px";
+ keys.left=dx<-10;keys.right=dx>10;keys.up=dy<-10;keys.down=dy>10;
 }
-
 function joystickEnd(){
- joyActive=false;
- keys.left=false;
- keys.right=false;
- keys.up=false;
- keys.down=false;
- stick.style.left="35px";
- stick.style.top="35px";
+ joyActive=false;keys.left=false;keys.right=false;keys.up=false;keys.down=false;
+ const base=(joystick.clientWidth-48)/2;
+ stick.style.left=base+"px";stick.style.top=base+"px";
 }
-
 joystick.addEventListener("pointerdown",e=>{
- e.preventDefault();
- joyActive=true;
- joystick.setPointerCapture(e.pointerId);
- joystickMove(e);
+ e.preventDefault();joyActive=true;joystick.setPointerCapture(e.pointerId);joystickMove(e);
 });
-joystick.addEventListener("pointermove",e=>{
- if(joyActive)joystickMove(e);
-});
+joystick.addEventListener("pointermove",e=>{if(joyActive)joystickMove(e)});
 joystick.addEventListener("pointerup",joystickEnd);
 joystick.addEventListener("pointercancel",joystickEnd);
 
 function connectButton(id,action){
- $(id).addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  action();
- });
+ $(id).addEventListener("pointerdown",e=>{e.preventDefault();action()});
 }
 connectButton("passBtn",passBall);
 connectButton("shootBtn",shootBall);
 connectButton("switchBtn",switchPlayer);
 connectButton("tackleBtn",trySteal);
 connectButton("skillBtn",skillMove);
-
 const sprintBtn=$("sprintBtn");
-sprintBtn.addEventListener("pointerdown",e=>{
- e.preventDefault();
- sprinting=true;
-});
+sprintBtn.addEventListener("pointerdown",e=>{e.preventDefault();sprinting=true});
 function stopSprint(){sprinting=false}
 sprintBtn.addEventListener("pointerup",stopSprint);
 sprintBtn.addEventListener("pointercancel",stopSprint);
@@ -1350,9 +1005,7 @@ sprintBtn.addEventListener("pointerleave",stopSprint);
 function addXP(amount){
  xp+=amount;
  while(xp>=100){
-  xp-=100;
-  level++;
-  coins+=100;
+  xp-=100;level++;coins+=100;
   alert("مبروك! وصلت للمستوى "+level+" وحصلت على 100 كوينز");
  }
  save();
@@ -1361,18 +1014,13 @@ function addXP(amount){
 /* نهاية المباراة */
 function endMatch(reward){
  if(!running)return;
- running=false;
- sprinting=false;
- keys={};
+ running=false;sprinting=false;keys={};
  if(reward){
   dailyPlayed++;
   dailyGoals+=scoreA;
   if(scoreA>scoreB){
-   coins+=100;
-   gems+=100;
-   addXP(50);
-   dailyWins++;
-   dailyThreeWins++;
+   coins+=100;gems+=100;addXP(50);
+   dailyWins++;dailyThreeWins++;
    updateRank(true,false);
    alert("🏆 فزت بالمباراة!\nحصلت على 100 كوين و100 جوهرة و50 XP");
   }else if(scoreA===scoreB){
@@ -1381,15 +1029,15 @@ function endMatch(reward){
    updateRank(false,true);
    alert("انتهت المباراة بالخسارة!\nحاول مرة أخرى للفوز بالمكافآت.");
   }
-  saveDaily();
-  renderDaily();
+  saveDaily();renderDaily();
  }else{
   alert("تم إنهاء المباراة بدون مكافأة.");
  }
  save();
- goHome();
+ goIntro();
 }
 
+/* تشغيل أولي */
 drawField();
 renderRank();
 renderDaily();
