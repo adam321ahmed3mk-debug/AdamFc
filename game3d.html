@@ -7,8 +7,29 @@
 <title>ADAM FC</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;background:#07130f;color:white;font-family:Arial;text-align:center;user-select:none}
-body{overflow:hidden}
+html{
+ margin:0;
+ width:100%;
+ min-height:100%;
+ background:#07130f;
+ overflow-x:hidden;
+ overflow-y:auto;
+}
+body{
+ margin:0;
+ width:100%;
+ min-height:100%;
+ height:auto;
+ background:#07130f;
+ color:white;
+ font-family:Arial;
+ text-align:center;
+ user-select:none;
+ overflow-x:hidden;
+ overflow-y:auto;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-y;
+}
 .hidden{display:none!important}
 header{padding:12px;background:#10251c;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .logo{font-size:23px;font-weight:bold;color:#45e08a}
@@ -17,7 +38,7 @@ header{padding:12px;background:#10251c;display:flex;justify-content:space-betwee
 button{border:0;border-radius:12px;padding:12px 18px;background:#45e08a;color:#062015;font-weight:bold;font-size:15px;cursor:pointer}
 button:active{transform:scale(.96)}
 button:disabled{opacity:.5}
-.panel{background:#10251c;border:1px solid #24513b;border-radius:16px;padding:14px;margin:12px}
+.panel{background:#10251c;border:1px solid #24513b;border-radius:16px;padding:14px;margin:12px;overflow:visible}
 h2{color:#45e08a}
 .small{color:#b8d4c4;font-size:13px}
 .menuButtons{display:flex;gap:10px;justify-content:center;margin:20px 10px;flex-wrap:wrap}
@@ -29,6 +50,16 @@ h2{color:#45e08a}
 #levelText{color:#ffd34e;font-weight:bold}
 .mission{background:#173528;padding:10px;border-radius:10px;margin:8px 0;text-align:right}
 .missionProgress{float:left;color:#55d9ff}
+
+/* التمرير في القوائم */
+#home,#play,#club,#store,#missions{
+ position:relative;
+ width:100%;
+ min-height:100vh;
+ padding-bottom:30px;
+ overflow:visible;
+ touch-action:pan-y;
+}
 
 #introScreen{position:fixed;inset:0;width:100%;height:100dvh;z-index:99999;background:#07130f;display:flex;justify-content:center;align-items:center;overflow:hidden}
 #introImageBox{position:absolute;inset:0;width:100%;height:100%}
@@ -70,6 +101,7 @@ h2{color:#45e08a}
  z-index:9999;
  overflow:hidden;
  background:#319b4e;
+ touch-action:none;
 }
 #gameCanvas{
  position:absolute;
@@ -84,7 +116,7 @@ h2{color:#45e08a}
  touch-action:none;
 }
 
-/* مربع النتيجة والوقت أعلى الشمال */
+/* مربع النتيجة والوقت */
 #hud{
  position:absolute;
  top:calc(8px + env(safe-area-inset-top,0px));
@@ -124,9 +156,10 @@ h2{color:#45e08a}
  inset:0;
  pointer-events:none;
  z-index:10001;
+ touch-action:none;
 }
 
-/* عصا الحركة أسفل الشمال */
+/* عصا الحركة */
 #joystick{
  position:absolute;
  left:12px;
@@ -150,7 +183,7 @@ h2{color:#45e08a}
  box-shadow:0 2px 8px #0008;
 }
 
-/* أزرار اللعب أسفل اليمين */
+/* أزرار اللعب */
 .actionButtons{
  position:absolute;
  right:12px;
@@ -382,6 +415,7 @@ function openSection(id){
  $("mainHeader").classList.remove("hidden");
  hideAll();
  $(id).classList.remove("hidden");
+ window.scrollTo(0,0);
 }
 function goHome(){running=false;openSection("home");renderDaily()}
 function showPlay(){openSection("play");save();renderRank()}
@@ -688,6 +722,7 @@ function startGame(){
  enterFullscreen();
  hideAll();$("mainHeader").classList.add("hidden");
  $("introScreen").classList.add("hidden");$("gameArea").classList.remove("hidden");
+ window.scrollTo(0,0);
  scoreA=0;scoreB=0;playersA=makeTeam(0);playersB=makeTeam(1);active=0;
  ball={x:450,y:253,vx:0,vy:0,owner:null,passTarget:null};
  running=true;keys={};matchStart=Date.now();aiLastAction=Date.now();
@@ -860,64 +895,26 @@ function resetAfterGoal(){
  playersA=makeTeam(0);playersB=makeTeam(1);active=0;aiLastAction=Date.now();
 }
 
-/* رسم الملعب على كامل مساحة الشاشة */
+/* رسم الملعب */
 function drawField(){
  ctx.clearRect(0,0,W,H);
-
- // أرضية الملعب بالكامل
  ctx.fillStyle="#319b4e";
  ctx.fillRect(0,0,W,H);
-
- // تقسيمات العشب
  for(let i=0;i<10;i++){
   ctx.fillStyle=i%2?"#278b43":"#31994b";
   ctx.fillRect(i*90,0,90,H);
  }
-
- // حدود الملعب
  ctx.strokeStyle="#fff";
  ctx.lineWidth=3;
  ctx.strokeRect(2,2,W-4,H-4);
-
- // خط المنتصف
- ctx.beginPath();
- ctx.moveTo(450,0);
- ctx.lineTo(450,H);
- ctx.stroke();
-
- // دائرة المنتصف
- ctx.beginPath();
- ctx.arc(450,253,65,0,Math.PI*2);
- ctx.stroke();
-
- // نقطة المنتصف
- ctx.fillStyle="#fff";
- ctx.beginPath();
- ctx.arc(450,253,4,0,Math.PI*2);
- ctx.fill();
-
- // منطقتا الجزاء
- ctx.strokeRect(0,145,125,215);
- ctx.strokeRect(775,145,125,215);
-
- // منطقتا المرمى
- ctx.strokeRect(0,200,55,105);
- ctx.strokeRect(845,200,55,105);
-
- // نقطتا الجزاء
- ctx.beginPath();
- ctx.arc(100,253,3,0,Math.PI*2);
- ctx.arc(800,253,3,0,Math.PI*2);
- ctx.fill();
-
- // قوسا منطقتي الجزاء
- ctx.beginPath();
- ctx.arc(120,253,48,-Math.PI/2,Math.PI/2);
- ctx.stroke();
-
- ctx.beginPath();
- ctx.arc(780,253,48,Math.PI/2,Math.PI*1.5);
- ctx.stroke();
+ ctx.beginPath();ctx.moveTo(450,0);ctx.lineTo(450,H);ctx.stroke();
+ ctx.beginPath();ctx.arc(450,253,65,0,Math.PI*2);ctx.stroke();
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(450,253,4,0,Math.PI*2);ctx.fill();
+ ctx.strokeRect(0,145,125,215);ctx.strokeRect(775,145,125,215);
+ ctx.strokeRect(0,200,55,105);ctx.strokeRect(845,200,55,105);
+ ctx.beginPath();ctx.arc(100,253,3,0,Math.PI*2);ctx.arc(800,253,3,0,Math.PI*2);ctx.fill();
+ ctx.beginPath();ctx.arc(120,253,48,-Math.PI/2,Math.PI/2);ctx.stroke();
+ ctx.beginPath();ctx.arc(780,253,48,Math.PI/2,Math.PI*1.5);ctx.stroke();
 }
 function drawPlayer(p,isActive){
  ctx.save();ctx.translate(p.x,p.y);
