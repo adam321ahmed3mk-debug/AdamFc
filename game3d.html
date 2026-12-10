@@ -406,7 +406,7 @@ let difficulty="easy",mode=2,formation="4-3-3";
 let running=false,scoreA=0,scoreB=0;
 let matchDuration=120,matchStart=0;
 let playersA=[],playersB=[];
-let ball={x:450,y:253,vx:0,vy:0,owner:null};
+let ball={x:450,y:253,vx:0,vy:0,owner:null,passTarget:null};
 let active=0,keys={},sprinting=false,skillUntil=0,lastTime=0;
 
 const canvas=$("gameCanvas"),ctx=canvas.getContext("2d");
@@ -762,7 +762,7 @@ function startGame(){
  playersA=makeTeam(0);
  playersB=makeTeam(1);
  active=0;
- ball={x:450,y:253,vx:0,vy:0,owner:null};
+ ball={x:450,y:253,vx:0,vy:0,owner:null,passTarget:null};
  running=true;
  keys={};
  matchStart=Date.now();
@@ -851,13 +851,29 @@ function updateBall(){
   if(ball.y<20||ball.y>H-20)ball.vy*=-.7;
   ball.x=clamp(ball.x,20,W-20);
   ball.y=clamp(ball.y,20,H-20);
-  if(Math.abs(ball.vx)+Math.abs(ball.vy)<.3){
-   const all=playersA.concat(playersB);
-   const nearest=all.reduce((a,b)=>dist(a,ball)<dist(b,ball)?a:b);
-   if(dist(nearest,ball)<25)ball.owner=nearest;
+
+  /* التمريرة تصل للزميل المحدد قبل أي لاعب آخر */
+  if(ball.passTarget){
+   const target=ball.passTarget;
+   if(dist(target,ball)<28){
+    ball.owner=target;
+    ball.passTarget=null;
+    ball.vx=0;
+    ball.vy=0;
+    active=playersA.indexOf(target);
+   }
+  }
+
+  /* منع لاعب آخر من قطع التمريرة قبل وصولها للزميل */
+  if(!ball.owner&&!ball.passTarget){
+   if(Math.abs(ball.vx)+Math.abs(ball.vy)<.3){
+    const all=playersA.concat(playersB);
+    const nearest=all.reduce((a,b)=>dist(a,ball)<dist(b,ball)?a:b);
+    if(dist(nearest,ball)<25)ball.owner=nearest;
+   }
   }
  }
- if(!ball.owner){
+ if(!ball.owner&&!ball.passTarget){
   const near=playersA.concat(playersB).filter(p=>dist(p,ball)<17);
   if(near.length)ball.owner=near[0];
  }
@@ -881,25 +897,35 @@ function getBallHolderA(){
  return null;
 }
 
+/* PASS: يمرر حتى لو اللاعب بعيد عن الكرة */
 function passBall(){
- const holder=getBallHolderA();
- if(!holder){trySteal();return}
- active=playersA.indexOf(holder);
- const p=holder;
+ if(!playersA.length)return;
+
+ let p=getBallHolderA()||activePlayer();
+ if(!p)return;
+
  const mates=playersA.filter(q=>q!==p);
  if(!mates.length)return;
+
  mates.sort((a,b)=>{
-  const sa=(p.x-a.x)*2-Math.abs(a.y-p.y)*.65;
-  const sb=(p.x-b.x)*2-Math.abs(b.y-p.y)*.65;
-  return sb-sa;
+  const scoreA=(a.x-p.x)*2-Math.abs(a.y-p.y)*.65;
+  const scoreB=(b.x-p.x)*2-Math.abs(b.y-p.y)*.65;
+  return scoreB-scoreA;
  });
+
  const target=mates[0];
- const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;
+ active=playersA.indexOf(p);
+
+ const dx=target.x-p.x;
+ const dy=target.y-p.y;
+ const d=Math.hypot(dx,dy)||1;
+
  ball.owner=null;
+ ball.passTarget=target;
  ball.x=p.x+12;
  ball.y=p.y;
- ball.vx=dx/d*9;
- ball.vy=dy/d*9;
+ ball.vx=dx/d*10;
+ ball.vy=dy/d*10;
 }
 
 function shootBall(){
@@ -907,6 +933,7 @@ function shootBall(){
  if(!p){trySteal();return}
  active=playersA.indexOf(p);
  ball.owner=null;
+ ball.passTarget=null;
  ball.x=p.x+12;
  ball.y=p.y;
  const dx=W-p.x,dy=H/2-p.y,d=Math.hypot(dx,dy)||1;
@@ -920,10 +947,11 @@ function trySteal(){
  if(ball.owner&&ball.owner.team===1){
   if(dist(p,ball.owner)<75){
    ball.owner=p;
+   ball.passTarget=null;
    ball.vx=0;
    ball.vy=0;
   }
- }else if(!ball.owner&&dist(p,ball)<45){
+ }else if(!ball.owner&&!ball.passTarget&&dist(p,ball)<45){
   ball.owner=p;
   ball.vx=0;
   ball.vy=0;
@@ -966,75 +994,328 @@ function checkGoal(){
 }
 
 function resetAfterGoal(){
- ball={x:450,y:253,vx:0,vy:0,owner:null};
+ ball={x:450,y:253,vx:0,vy:0,owner:null,passTarget:null};
  playersA=makeTeam(0);
  playersB=makeTeam(1);
  active=0;
 }
 
-/* رسم الملعب */
+/* ملعب ADAM FC - جرافيك 2D مطور */
 function drawField(){
  ctx.clearRect(0,0,W,H);
- ctx.fillStyle="#258344";
+
+ // خلفية الاستاد
+ let sky=ctx.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,"#071426");
+ sky.addColorStop(.55,"#142b35");
+ sky.addColorStop(1,"#06140d");
+ ctx.fillStyle=sky;
  ctx.fillRect(0,0,W,H);
- for(let i=0;i<9;i++){
-  ctx.fillStyle=i%2?"#278a49":"#237c40";
-  ctx.fillRect(i*100,0,100,H);
+
+ // المدرجات العلوية
+ ctx.fillStyle="#182632";
+ ctx.fillRect(0,0,W,75);
+
+ for(let row=0;row<4;row++){
+  ctx.fillStyle=row%2?"#263b49":"#1b2d3a";
+  ctx.fillRect(0,8+row*15,W,13);
  }
+
+ // الجمهور
+ for(let i=0;i<650;i++){
+  let x=(i*47)%W;
+  let y=8+((i*29)%62);
+  let colors=["#e9e9e9","#d33b35","#e5c94c","#2478c9","#36a76a","#aaaaaa"];
+  ctx.fillStyle=colors[i%colors.length];
+  ctx.fillRect(x,y,3,4);
+ }
+
+ // المدرجات الجانبية
+ for(let side=0;side<2;side++){
+  let x=side===0?0:W-48;
+  ctx.fillStyle="#1b303c";
+  ctx.fillRect(x,75,48,350);
+
+  for(let i=0;i<180;i++){
+   let px=x+((i*13)%45);
+   let py=80+((i*37)%335);
+   ctx.fillStyle=["#ddd","#e33","#e6c64c","#2879c5","#43a36c"][i%5];
+   ctx.fillRect(px,py,3,4);
+  }
+ }
+
+ // كشافات الإضاءة
+ for(let side=0;side<2;side++){
+  let x=side===0?35:865;
+  let glow=ctx.createRadialGradient(x,75,5,x,75,150);
+  glow.addColorStop(0,"#ffffff55");
+  glow.addColorStop(1,"#ffffff00");
+  ctx.fillStyle=glow;
+  ctx.fillRect(x-150,0,300,220);
+
+  ctx.fillStyle="#e9f5ff";
+  for(let i=0;i<5;i++){
+   ctx.beginPath();
+   ctx.arc(x-15+i*7,55,3,0,Math.PI*2);
+   ctx.fill();
+  }
+ }
+
+ // أرضية الملعب
+ let grass=ctx.createLinearGradient(0,80,0,475);
+ grass.addColorStop(0,"#319b4e");
+ grass.addColorStop(1,"#12612f");
+ ctx.fillStyle=grass;
+ ctx.fillRect(35,80,830,395);
+
+ // شرائط العشب
+ for(let i=0;i<10;i++){
+  ctx.fillStyle=i%2?"#278b43":"#31994b";
+  ctx.fillRect(35+i*83,80,83,395);
+ }
+
+ // تفاصيل العشب
+ ctx.save();
+ ctx.globalAlpha=.12;
+ ctx.strokeStyle="#d6ffd9";
+ ctx.lineWidth=1;
+ for(let y=90;y<475;y+=9){
+  ctx.beginPath();
+  ctx.moveTo(38,y);
+  ctx.lineTo(862,y);
+  ctx.stroke();
+ }
+ ctx.restore();
+
+ // حدود الملعب
+ ctx.strokeStyle="#ffffff";
+ ctx.lineWidth=3;
+ ctx.strokeRect(35,80,830,395);
+
+ // خط المنتصف
+ ctx.beginPath();
+ ctx.moveTo(450,80);
+ ctx.lineTo(450,475);
+ ctx.stroke();
+
+ // دائرة المنتصف
+ ctx.beginPath();
+ ctx.arc(450,277,65,0,Math.PI*2);
+ ctx.stroke();
+
+ // نقطة المنتصف
+ ctx.fillStyle="#fff";
+ ctx.beginPath();
+ ctx.arc(450,277,4,0,Math.PI*2);
+ ctx.fill();
+
+ // منطقتا الجزاء
+ ctx.strokeRect(35,175,125,205);
+ ctx.strokeRect(740,175,125,205);
+
+ // منطقتا الست ياردات
+ ctx.strokeRect(35,225,52,105);
+ ctx.strokeRect(813,225,52,105);
+
+ // نقطتا الجزاء
+ ctx.beginPath();
+ ctx.arc(120,277,3,0,Math.PI*2);
+ ctx.arc(780,277,3,0,Math.PI*2);
+ ctx.fill();
+
+ // أقواس منطقة الجزاء
+ ctx.beginPath();
+ ctx.arc(120,277,48,-Math.PI/2,Math.PI/2);
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(780,277,48,Math.PI/2,Math.PI*1.5);
+ ctx.stroke();
+
+ // الأقواس الركنية
+ for(let side=0;side<2;side++){
+  for(let top=0;top<2;top++){
+   let x=side===0?35:865;
+   let y=top?80:475;
+   ctx.beginPath();
+   ctx.arc(x,y,13,0,Math.PI*2);
+   ctx.stroke();
+  }
+ }
+
+ // المرمى الأيسر
+ ctx.fillStyle="#e9edf0";
+ ctx.fillRect(8,235,27,84);
  ctx.strokeStyle="#fff";
  ctx.lineWidth=3;
- ctx.strokeRect(20,20,W-40,H-40);
- ctx.beginPath();
- ctx.moveTo(450,20);
- ctx.lineTo(450,H-20);
- ctx.stroke();
- ctx.beginPath();
- ctx.arc(450,253,65,0,Math.PI*2);
- ctx.stroke();
- ctx.strokeRect(20,145,115,216);
- ctx.strokeRect(765,145,115,216);
- ctx.strokeRect(20,200,45,106);
- ctx.strokeRect(835,200,45,106);
- ctx.fillStyle="#fff";
- ctx.fillRect(0,205,20,96);
- ctx.fillRect(880,205,20,96);
+ ctx.strokeRect(8,235,27,84);
+
+ // شبكة المرمى الأيسر
+ ctx.strokeStyle="#ffffff99";
+ ctx.lineWidth=1;
+ for(let y=240;y<320;y+=10){
+  ctx.beginPath();
+  ctx.moveTo(8,y);
+  ctx.lineTo(35,y);
+  ctx.stroke();
+ }
+ for(let x=13;x<35;x+=7){
+  ctx.beginPath();
+  ctx.moveTo(x,235);
+  ctx.lineTo(x,319);
+  ctx.stroke();
+ }
+
+ // المرمى الأيمن
+ ctx.fillStyle="#e9edf0";
+ ctx.fillRect(865,235,27,84);
+ ctx.strokeStyle="#fff";
+ ctx.lineWidth=3;
+ ctx.strokeRect(865,235,27,84);
+
+ // شبكة المرمى الأيمن
+ ctx.strokeStyle="#ffffff99";
+ ctx.lineWidth=1;
+ for(let y=240;y<320;y+=10){
+  ctx.beginPath();
+  ctx.moveTo(865,y);
+  ctx.lineTo(892,y);
+  ctx.stroke();
+ }
+ for(let x=870;x<892;x+=7){
+  ctx.beginPath();
+  ctx.moveTo(x,235);
+  ctx.lineTo(x,319);
+  ctx.stroke();
+ }
+
+ // حدود مضيئة
+ ctx.shadowColor="#ffffff55";
+ ctx.shadowBlur=8;
+ ctx.strokeStyle="#ffffff";
+ ctx.lineWidth=2;
+ ctx.strokeRect(35,80,830,395);
+ ctx.shadowBlur=0;
 }
 
+/* رسم اللاعبين بتفاصيل أكثر */
 function drawPlayer(p,isActive){
  ctx.save();
  ctx.translate(p.x,p.y);
- ctx.fillStyle="#0005";
+
+ // ظل اللاعب
+ ctx.fillStyle="#0008";
  ctx.beginPath();
- ctx.ellipse(0,13,14,6,0,0,Math.PI*2);
+ ctx.ellipse(2,18,15,6,0,0,Math.PI*2);
  ctx.fill();
- ctx.fillStyle=p.team===0?"#f3f3f3":"#e33b35";
+
+ let shirt=p.team===0?"#f5f5f5":"#e53935";
+ let shorts=p.team===0?"#1769aa":"#252525";
+
+ // الرجلين
+ ctx.strokeStyle="#202020";
+ ctx.lineWidth=5;
+ ctx.lineCap="round";
  ctx.beginPath();
- ctx.arc(0,0,12,0,Math.PI*2);
+ ctx.moveTo(-5,10);
+ ctx.lineTo(-7,20);
+ ctx.moveTo(5,10);
+ ctx.lineTo(8,20);
+ ctx.stroke();
+
+ // الحذاء
+ ctx.fillStyle="#111";
+ ctx.fillRect(-11,18,8,4);
+ ctx.fillRect(5,18,8,4);
+
+ // الشورت
+ ctx.fillStyle=shorts;
+ ctx.fillRect(-9,5,18,9);
+
+ // الجسم والقميص
+ ctx.fillStyle=shirt;
+ ctx.beginPath();
+ ctx.roundRect(-10,-9,20,18,5);
  ctx.fill();
- ctx.fillStyle=p.team===0?"#1677d2":"#222";
- ctx.fillRect(-9,7,18,10);
- ctx.fillStyle="#fff";
- ctx.font="bold 10px Arial";
+
+ // أكمام القميص
+ ctx.fillStyle=shirt;
+ ctx.fillRect(-14,-7,5,9);
+ ctx.fillRect(9,-7,5,9);
+
+ // تفاصيل القميص
+ ctx.fillStyle=p.team===0?"#1769aa":"#fff";
+ ctx.fillRect(-2,-7,4,12);
+
+ // الرأس
+ ctx.fillStyle="#d9a47d";
+ ctx.beginPath();
+ ctx.arc(0,-15,7,0,Math.PI*2);
+ ctx.fill();
+
+ // الشعر
+ ctx.fillStyle="#29201b";
+ ctx.beginPath();
+ ctx.arc(0,-18,7,Math.PI,Math.PI*2);
+ ctx.fill();
+
+ // رقم اللاعب
+ ctx.fillStyle=p.team===0?"#111":"#fff";
+ ctx.font="bold 8px Arial";
  ctx.textAlign="center";
- ctx.fillText(p.number,0,4);
+ ctx.fillText(p.number,0,3);
+
+ // تحديد اللاعب الحالي
  if(isActive){
   ctx.strokeStyle="#ffe34b";
   ctx.lineWidth=3;
   ctx.beginPath();
-  ctx.arc(0,0,17,0,Math.PI*2);
+  ctx.ellipse(0,1,20,25,0,0,Math.PI*2);
   ctx.stroke();
+
+  ctx.fillStyle="#ffe34b";
+  ctx.font="bold 13px Arial";
+  ctx.fillText("▼",0,-31);
  }
+
  ctx.restore();
 }
 
+/* رسم الكرة */
 function drawBall(){
- ctx.fillStyle="#fff";
+ // ظل الكرة
+ ctx.fillStyle="#0008";
  ctx.beginPath();
- ctx.arc(ball.x,ball.y,7,0,Math.PI*2);
+ ctx.ellipse(ball.x+3,ball.y+7,8,4,0,0,Math.PI*2);
  ctx.fill();
+
+ // الكرة بتدرج لوني
+ let g=ctx.createRadialGradient(
+  ball.x-3,ball.y-4,1,
+  ball.x,ball.y,9
+ );
+ g.addColorStop(0,"#ffffff");
+ g.addColorStop(1,"#c9c9c9");
+
+ ctx.fillStyle=g;
+ ctx.beginPath();
+ ctx.arc(ball.x,ball.y,8,0,Math.PI*2);
+ ctx.fill();
+
  ctx.strokeStyle="#111";
- ctx.lineWidth=2;
+ ctx.lineWidth=1.5;
  ctx.stroke();
+
+ // تفاصيل الكرة
+ ctx.fillStyle="#222";
+ ctx.beginPath();
+ ctx.arc(ball.x,ball.y,2.5,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.arc(ball.x-4,ball.y-2,1.5,0,Math.PI*2);
+ ctx.arc(ball.x+4,ball.y+2,1.5,0,Math.PI*2);
+ ctx.fill();
 }
 
 function draw(){
