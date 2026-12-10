@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -76,11 +75,53 @@ h2{color:#45e08a}
 #rankBadge{background:#173528;border:2px solid #ffd34e;border-radius:12px;padding:9px;color:#ffd34e;font-weight:bold}
 .mission{background:#173528;padding:10px;border-radius:10px;margin:8px 0;text-align:right}
 .missionProgress{float:left;color:#55d9ff}
+
+/* شاشة بداية ADAM FC */
+#introScreen{
+ position:fixed;
+ inset:0;
+ z-index:99999;
+ background:#07130f;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ overflow:hidden;
+}
+#introCover{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+}
+#introPlayButton{
+ position:absolute;
+ bottom:9%;
+ left:50%;
+ transform:translateX(-50%);
+ width:190px;
+ max-width:65%;
+ padding:16px;
+ border:2px solid white;
+ border-radius:15px;
+ background:#45e08a;
+ color:#062015;
+ font-size:24px;
+ font-weight:bold;
+ box-shadow:0 0 20px #45e08a99;
+}
+#introPlayButton:active{
+ transform:translateX(-50%) scale(.95);
+}
 </style>
 </head>
 <body>
 
-<header>
+<!-- شاشة البداية -->
+<section id="introScreen">
+ <img id="introCover" src="cover(1).jpg" alt="ADAM FC">
+ <button id="introPlayButton" onclick="enterGame()">▶ PLAY</button>
+</section>
+
+<header id="mainHeader" class="hidden">
  <div class="logo">⚽ ADAM FC</div>
  <div id="accountDisplay">
   PLAYER: <span id="accountNameDisplay">PLAYER</span><br>
@@ -91,7 +132,7 @@ h2{color:#45e08a}
  <div id="levelText">LEVEL 1</div>
 </header>
 
-<section id="home">
+<section id="home" class="hidden">
  <div class="panel">
   <h1>مرحباً بك في ADAM FC</h1>
   <p>ابدأ مشوارك وكون فريقك الخاص!</p>
@@ -259,6 +300,13 @@ h2{color:#45e08a}
 <script>
 const $=id=>document.getElementById(id);
 
+/* دخول اللعبة من شاشة الغلاف */
+function enterGame(){
+ $("introScreen").classList.add("hidden");
+ $("mainHeader").classList.remove("hidden");
+ $("home").classList.remove("hidden");
+}
+
 /* الحساب */
 let accountName=localStorage.getItem("adamAccountName")||"PLAYER";
 let teamName=localStorage.getItem("adamTeamName")||"Real Madrid";
@@ -367,7 +415,6 @@ function claimDailyReward(){
  gems+=500;
  dailyClaimed=true;
  saveDaily();
- save();
  renderDaily();
  alert("مبروك! حصلت على 500 جوهرة 💎");
 }
@@ -852,7 +899,6 @@ function updateBall(){
   ball.x=clamp(ball.x,20,W-20);
   ball.y=clamp(ball.y,20,H-20);
 
-  /* التمريرة تصل للزميل المحدد قبل أي لاعب آخر */
   if(ball.passTarget){
    const target=ball.passTarget;
    if(dist(target,ball)<28){
@@ -864,7 +910,6 @@ function updateBall(){
    }
   }
 
-  /* منع لاعب آخر من قطع التمريرة قبل وصولها للزميل */
   if(!ball.owner&&!ball.passTarget){
    if(Math.abs(ball.vx)+Math.abs(ball.vy)<.3){
     const all=playersA.concat(playersB);
@@ -897,29 +942,22 @@ function getBallHolderA(){
  return null;
 }
 
-/* PASS: يمرر حتى لو اللاعب بعيد عن الكرة */
 function passBall(){
  if(!playersA.length)return;
-
  let p=getBallHolderA()||activePlayer();
  if(!p)return;
-
  const mates=playersA.filter(q=>q!==p);
  if(!mates.length)return;
-
  mates.sort((a,b)=>{
   const scoreA=(a.x-p.x)*2-Math.abs(a.y-p.y)*.65;
   const scoreB=(b.x-p.x)*2-Math.abs(b.y-p.y)*.65;
   return scoreB-scoreA;
  });
-
  const target=mates[0];
  active=playersA.indexOf(p);
-
  const dx=target.x-p.x;
  const dy=target.y-p.y;
  const d=Math.hypot(dx,dy)||1;
-
  ball.owner=null;
  ball.passTarget=target;
  ball.x=p.x+12;
@@ -1000,11 +1038,9 @@ function resetAfterGoal(){
  active=0;
 }
 
-/* ملعب ADAM FC - جرافيك 2D مطور */
+/* ملعب ADAM FC */
 function drawField(){
  ctx.clearRect(0,0,W,H);
-
- // خلفية الاستاد
  let sky=ctx.createLinearGradient(0,0,0,H);
  sky.addColorStop(0,"#071426");
  sky.addColorStop(.55,"#142b35");
@@ -1012,16 +1048,12 @@ function drawField(){
  ctx.fillStyle=sky;
  ctx.fillRect(0,0,W,H);
 
- // المدرجات العلوية
  ctx.fillStyle="#182632";
  ctx.fillRect(0,0,W,75);
-
  for(let row=0;row<4;row++){
   ctx.fillStyle=row%2?"#263b49":"#1b2d3a";
   ctx.fillRect(0,8+row*15,W,13);
  }
-
- // الجمهور
  for(let i=0;i<650;i++){
   let x=(i*47)%W;
   let y=8+((i*29)%62);
@@ -1029,13 +1061,10 @@ function drawField(){
   ctx.fillStyle=colors[i%colors.length];
   ctx.fillRect(x,y,3,4);
  }
-
- // المدرجات الجانبية
  for(let side=0;side<2;side++){
   let x=side===0?0:W-48;
   ctx.fillStyle="#1b303c";
   ctx.fillRect(x,75,48,350);
-
   for(let i=0;i<180;i++){
    let px=x+((i*13)%45);
    let py=80+((i*37)%335);
@@ -1043,8 +1072,6 @@ function drawField(){
    ctx.fillRect(px,py,3,4);
   }
  }
-
- // كشافات الإضاءة
  for(let side=0;side<2;side++){
   let x=side===0?35:865;
   let glow=ctx.createRadialGradient(x,75,5,x,75,150);
@@ -1052,7 +1079,6 @@ function drawField(){
   glow.addColorStop(1,"#ffffff00");
   ctx.fillStyle=glow;
   ctx.fillRect(x-150,0,300,220);
-
   ctx.fillStyle="#e9f5ff";
   for(let i=0;i<5;i++){
    ctx.beginPath();
@@ -1060,21 +1086,15 @@ function drawField(){
    ctx.fill();
   }
  }
-
- // أرضية الملعب
  let grass=ctx.createLinearGradient(0,80,0,475);
  grass.addColorStop(0,"#319b4e");
  grass.addColorStop(1,"#12612f");
  ctx.fillStyle=grass;
  ctx.fillRect(35,80,830,395);
-
- // شرائط العشب
  for(let i=0;i<10;i++){
   ctx.fillStyle=i%2?"#278b43":"#31994b";
   ctx.fillRect(35+i*83,80,83,395);
  }
-
- // تفاصيل العشب
  ctx.save();
  ctx.globalAlpha=.12;
  ctx.strokeStyle="#d6ffd9";
@@ -1086,53 +1106,34 @@ function drawField(){
   ctx.stroke();
  }
  ctx.restore();
-
- // حدود الملعب
  ctx.strokeStyle="#ffffff";
  ctx.lineWidth=3;
  ctx.strokeRect(35,80,830,395);
-
- // خط المنتصف
  ctx.beginPath();
  ctx.moveTo(450,80);
  ctx.lineTo(450,475);
  ctx.stroke();
-
- // دائرة المنتصف
  ctx.beginPath();
  ctx.arc(450,277,65,0,Math.PI*2);
  ctx.stroke();
-
- // نقطة المنتصف
  ctx.fillStyle="#fff";
  ctx.beginPath();
  ctx.arc(450,277,4,0,Math.PI*2);
  ctx.fill();
-
- // منطقتا الجزاء
  ctx.strokeRect(35,175,125,205);
  ctx.strokeRect(740,175,125,205);
-
- // منطقتا الست ياردات
  ctx.strokeRect(35,225,52,105);
  ctx.strokeRect(813,225,52,105);
-
- // نقطتا الجزاء
  ctx.beginPath();
  ctx.arc(120,277,3,0,Math.PI*2);
  ctx.arc(780,277,3,0,Math.PI*2);
  ctx.fill();
-
- // أقواس منطقة الجزاء
  ctx.beginPath();
  ctx.arc(120,277,48,-Math.PI/2,Math.PI/2);
  ctx.stroke();
-
  ctx.beginPath();
  ctx.arc(780,277,48,Math.PI/2,Math.PI*1.5);
  ctx.stroke();
-
- // الأقواس الركنية
  for(let side=0;side<2;side++){
   for(let top=0;top<2;top++){
    let x=side===0?35:865;
@@ -1142,54 +1143,32 @@ function drawField(){
    ctx.stroke();
   }
  }
-
- // المرمى الأيسر
  ctx.fillStyle="#e9edf0";
  ctx.fillRect(8,235,27,84);
  ctx.strokeStyle="#fff";
  ctx.lineWidth=3;
  ctx.strokeRect(8,235,27,84);
-
- // شبكة المرمى الأيسر
  ctx.strokeStyle="#ffffff99";
  ctx.lineWidth=1;
  for(let y=240;y<320;y+=10){
-  ctx.beginPath();
-  ctx.moveTo(8,y);
-  ctx.lineTo(35,y);
-  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(8,y);ctx.lineTo(35,y);ctx.stroke();
  }
  for(let x=13;x<35;x+=7){
-  ctx.beginPath();
-  ctx.moveTo(x,235);
-  ctx.lineTo(x,319);
-  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,235);ctx.lineTo(x,319);ctx.stroke();
  }
-
- // المرمى الأيمن
  ctx.fillStyle="#e9edf0";
  ctx.fillRect(865,235,27,84);
  ctx.strokeStyle="#fff";
  ctx.lineWidth=3;
  ctx.strokeRect(865,235,27,84);
-
- // شبكة المرمى الأيمن
  ctx.strokeStyle="#ffffff99";
  ctx.lineWidth=1;
  for(let y=240;y<320;y+=10){
-  ctx.beginPath();
-  ctx.moveTo(865,y);
-  ctx.lineTo(892,y);
-  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(865,y);ctx.lineTo(892,y);ctx.stroke();
  }
  for(let x=870;x<892;x+=7){
-  ctx.beginPath();
-  ctx.moveTo(x,235);
-  ctx.lineTo(x,319);
-  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,235);ctx.lineTo(x,319);ctx.stroke();
  }
-
- // حدود مضيئة
  ctx.shadowColor="#ffffff55";
  ctx.shadowBlur=8;
  ctx.strokeStyle="#ffffff";
@@ -1198,120 +1177,81 @@ function drawField(){
  ctx.shadowBlur=0;
 }
 
-/* رسم اللاعبين بتفاصيل أكثر */
+/* رسم اللاعبين */
 function drawPlayer(p,isActive){
  ctx.save();
  ctx.translate(p.x,p.y);
-
- // ظل اللاعب
  ctx.fillStyle="#0008";
  ctx.beginPath();
  ctx.ellipse(2,18,15,6,0,0,Math.PI*2);
  ctx.fill();
-
  let shirt=p.team===0?"#f5f5f5":"#e53935";
  let shorts=p.team===0?"#1769aa":"#252525";
-
- // الرجلين
  ctx.strokeStyle="#202020";
  ctx.lineWidth=5;
  ctx.lineCap="round";
  ctx.beginPath();
- ctx.moveTo(-5,10);
- ctx.lineTo(-7,20);
- ctx.moveTo(5,10);
- ctx.lineTo(8,20);
+ ctx.moveTo(-5,10);ctx.lineTo(-7,20);
+ ctx.moveTo(5,10);ctx.lineTo(8,20);
  ctx.stroke();
-
- // الحذاء
  ctx.fillStyle="#111";
  ctx.fillRect(-11,18,8,4);
  ctx.fillRect(5,18,8,4);
-
- // الشورت
  ctx.fillStyle=shorts;
  ctx.fillRect(-9,5,18,9);
-
- // الجسم والقميص
  ctx.fillStyle=shirt;
  ctx.beginPath();
  ctx.roundRect(-10,-9,20,18,5);
  ctx.fill();
-
- // أكمام القميص
- ctx.fillStyle=shirt;
  ctx.fillRect(-14,-7,5,9);
  ctx.fillRect(9,-7,5,9);
-
- // تفاصيل القميص
  ctx.fillStyle=p.team===0?"#1769aa":"#fff";
  ctx.fillRect(-2,-7,4,12);
-
- // الرأس
  ctx.fillStyle="#d9a47d";
  ctx.beginPath();
  ctx.arc(0,-15,7,0,Math.PI*2);
  ctx.fill();
-
- // الشعر
  ctx.fillStyle="#29201b";
  ctx.beginPath();
  ctx.arc(0,-18,7,Math.PI,Math.PI*2);
  ctx.fill();
-
- // رقم اللاعب
  ctx.fillStyle=p.team===0?"#111":"#fff";
  ctx.font="bold 8px Arial";
  ctx.textAlign="center";
  ctx.fillText(p.number,0,3);
-
- // تحديد اللاعب الحالي
  if(isActive){
   ctx.strokeStyle="#ffe34b";
   ctx.lineWidth=3;
   ctx.beginPath();
   ctx.ellipse(0,1,20,25,0,0,Math.PI*2);
   ctx.stroke();
-
   ctx.fillStyle="#ffe34b";
   ctx.font="bold 13px Arial";
   ctx.fillText("▼",0,-31);
  }
-
  ctx.restore();
 }
 
 /* رسم الكرة */
 function drawBall(){
- // ظل الكرة
  ctx.fillStyle="#0008";
  ctx.beginPath();
  ctx.ellipse(ball.x+3,ball.y+7,8,4,0,0,Math.PI*2);
  ctx.fill();
-
- // الكرة بتدرج لوني
- let g=ctx.createRadialGradient(
-  ball.x-3,ball.y-4,1,
-  ball.x,ball.y,9
- );
+ let g=ctx.createRadialGradient(ball.x-3,ball.y-4,1,ball.x,ball.y,9);
  g.addColorStop(0,"#ffffff");
  g.addColorStop(1,"#c9c9c9");
-
  ctx.fillStyle=g;
  ctx.beginPath();
  ctx.arc(ball.x,ball.y,8,0,Math.PI*2);
  ctx.fill();
-
  ctx.strokeStyle="#111";
  ctx.lineWidth=1.5;
  ctx.stroke();
-
- // تفاصيل الكرة
  ctx.fillStyle="#222";
  ctx.beginPath();
  ctx.arc(ball.x,ball.y,2.5,0,Math.PI*2);
  ctx.fill();
-
  ctx.beginPath();
  ctx.arc(ball.x-4,ball.y-2,1.5,0,Math.PI*2);
  ctx.arc(ball.x+4,ball.y+2,1.5,0,Math.PI*2);
@@ -1424,19 +1364,15 @@ function endMatch(reward){
  running=false;
  sprinting=false;
  keys={};
-
  if(reward){
   dailyPlayed++;
   dailyGoals+=scoreA;
-
   if(scoreA>scoreB){
    coins+=100;
    gems+=100;
    addXP(50);
-
    dailyWins++;
    dailyThreeWins++;
-
    updateRank(true,false);
    alert("🏆 فزت بالمباراة!\nحصلت على 100 كوين و100 جوهرة و50 XP");
   }else if(scoreA===scoreB){
@@ -1445,13 +1381,11 @@ function endMatch(reward){
    updateRank(false,true);
    alert("انتهت المباراة بالخسارة!\nحاول مرة أخرى للفوز بالمكافآت.");
   }
-
   saveDaily();
   renderDaily();
  }else{
   alert("تم إنهاء المباراة بدون مكافأة.");
  }
-
  save();
  goHome();
 }
