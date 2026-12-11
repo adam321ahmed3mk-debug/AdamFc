@@ -54,8 +54,12 @@ h2{color:#45e08a}
 .ronaldoCard .rating{font-size:38px;color:#713900}
 .ronaldoCard button{width:100%;margin-top:7px;background:#713900;color:white}
 .defenderCard{background:linear-gradient(145deg,#d9f0ff,#4087b5 55%,#e9f8ff);border:3px solid #a8e4ff;color:#08263a;box-shadow:0 0 12px #55caff88}
-#storeCards,#packResults,#pickList{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+#storeCards,#packResults,#pickList,#sellCards{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 #storeTabs,#categoryTabs{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+#storeTabs button{padding:10px 12px;font-size:12px}
+.sellCard{background:linear-gradient(145deg,#243f32,#10251c);border:2px solid #45e08a;border-radius:13px;padding:12px;width:145px;color:white}
+.sellCard .rating{font-size:30px;color:#ffd34e;font-weight:bold}
+.sellCard button{width:100%;margin-top:9px;background:#e7b93d;color:#241900;padding:10px 5px}
 .packBox{max-width:420px;margin:15px auto;padding:18px;border:2px solid #e9c75b;border-radius:18px;background:linear-gradient(145deg,#352b13,#111)}
 .packImage{font-size:70px}
 .packPrice{font-size:25px;color:#55d9ff;font-weight:bold}
@@ -227,6 +231,7 @@ h2{color:#45e08a}
 <p>البطاقات المكررة: <span id="duplicateCount">0</span></p>
 <div id="storeTabs">
 <button onclick="showStoreTab('players')">👤 PLAYERS</button>
+<button onclick="showStoreTab('sell')">💰 SELL PLAYERS</button>
 <button onclick="showStoreTab('packs')">🎁 PACKS</button>
 <button onclick="showStoreTab('boxes')">📦 BOX</button>
 </div>
@@ -241,6 +246,13 @@ h2{color:#45e08a}
 </div>
 <div id="storeCards"></div>
 <button id="loadMorePlayers" onclick="loadMorePlayers()">عرض لاعبين أكثر</button>
+</div>
+
+<div id="sellView" class="hidden">
+<h3>💰 SELL YOUR PLAYERS</h3>
+<p class="small">كل لاعب تبيعه تحصل مقابله على 500 كوين ثابتة.</p>
+<div id="sellCards"></div>
+<div id="sellEmpty" class="small hidden">لا يوجد لاعبون للبيع حالياً.</div>
 </div>
 
 <div id="packsView" class="hidden">
@@ -384,21 +396,8 @@ loadAccount();alert("تم إنشاء حسابك بنجاح!");
 /* العملات والحفظ */
 let coins=Number(localStorage.getItem("adamCoins")??500);
 
-/*
-نظام مكافأة 20,000 كوين:
-- اللي استلم 10,000 في التحديث القديم، نضيف له 10,000 فقط.
-- اللي لم يستلم المكافأة القديمة، يحصل على 20,000.
-- علامة الإصدار تمنع تكرار المكافأة عند إعادة فتح اللعبة.
-*/
-if(localStorage.getItem("adamTwentyThousandApplied")!=="yes"){
-if(localStorage.getItem("adamTenThousandApplied")==="yes"){
-coins+=10000;
-}else{
-coins=20000;
-}
-localStorage.setItem("adamCoins",coins);
-localStorage.setItem("adamTwentyThousandApplied","yes");
-}
+/* تم إلغاء مكافأة الكوينز التلقائية عند الدخول.
+   الرصيد المحفوظ للاعب يظل كما هو. */
 
 let gems=Number(localStorage.getItem("adamGems")??0);
 let xp=Number(localStorage.getItem("adamXP")||0);
@@ -619,9 +618,11 @@ return d;
 let currentStoreList=[],storePage=0;
 function showStoreTab(tab){
 $("playersView").classList.toggle("hidden",tab!=="players");
+$("sellView").classList.toggle("hidden",tab!=="sell");
 $("packsView").classList.toggle("hidden",tab!=="packs");
 $("boxesView").classList.toggle("hidden",tab!=="boxes");
 if(tab==="players")showCategory("all");
+if(tab==="sell")renderSellPlayers();
 if(tab==="boxes"){
 $("boxResult").classList.add("hidden");
 updateBoxPrice();
@@ -655,6 +656,55 @@ if(coins<p.price)return alert("الكوينز غير كافية!");
 coins-=p.price;owned.push(id);save();showCategory("all");
 alert("مبروك! اشتريت "+p.name);
 }
+
+/* نظام بيع اللاعبين: كل لاعب يباع مقابل 500 كوين */
+function renderSellPlayers(){
+const container=$("sellCards");
+container.innerHTML="";
+const sellable=owned
+.filter(id=>id!=="adam"&&id!=="starter")
+.map(getPlayer)
+.filter(Boolean);
+
+$("sellEmpty").classList.toggle("hidden",sellable.length>0);
+
+sellable.forEach(p=>{
+const card=document.createElement("div");
+card.className="sellCard";
+card.innerHTML=`
+<div>⚽ PLAYER</div>
+<div class="rating">${p.rating}</div>
+<div>${p.pos}</div>
+<div><b>${p.name}</b></div>
+<div>${p.ar||""}</div>
+<div style="color:#ffd34e;margin-top:8px">🪙 +500 COINS</div>
+<button>بيع اللاعب</button>
+`;
+card.querySelector("button").onclick=()=>sellPlayer(p.id);
+container.appendChild(card);
+});
+}
+function sellPlayer(id){
+const p=getPlayer(id);
+if(!p||!owned.includes(id))return alert("هذا اللاعب غير موجود في ناديك!");
+if(id==="adam"||id==="starter")return alert("لا يمكن بيع اللاعبين الأساسيين!");
+if(!confirm("هل تريد بيع "+p.name+" مقابل 500 كوين؟"))return;
+
+owned=owned.filter(x=>x!==id);
+
+/* إزالة اللاعب من كل مراكز التشكيلة */
+for(const slot in squad){
+if(squad[slot]===id)delete squad[slot];
+}
+saveSquad();
+
+coins+=500;
+save();
+renderSellPlayers();
+renderFormation();
+alert("تم بيع "+p.name+" وحصلت على 500 كوين!");
+}
+
 function shuffleArray(a){
 const c=a.slice();
 for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
