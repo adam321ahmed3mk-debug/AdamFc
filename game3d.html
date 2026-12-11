@@ -59,13 +59,111 @@ h2{color:#45e08a}
 .packBox{max-width:420px;margin:15px auto;padding:18px;border:2px solid #e9c75b;border-radius:18px;background:linear-gradient(145deg,#352b13,#111)}
 .packImage{font-size:70px}
 .packPrice{font-size:25px;color:#55d9ff;font-weight:bold}
-.boxGrid{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:10px;max-width:500px;margin:15px auto}
-.boxItem{padding:15px 8px;border:2px solid #e9c75b;border-radius:15px;background:linear-gradient(145deg,#352b13,#111)}
-.boxItem .boxIcon{font-size:42px}
-.boxItem h3{color:#ffe28a;margin:8px 0}
-.boxItem p{color:#55d9ff;font-weight:bold}
-.boxItem button{width:100%;padding:10px 4px}
-#boxResult{margin:15px auto;padding:12px;border:2px solid #45e08a;border-radius:14px;max-width:400px;background:#173528}
+
+/* تصميم BOX الجديد */
+#boxBoard{
+direction:ltr;
+display:grid;
+grid-template-columns:minmax(130px, .85fr) minmax(0,1.4fr);
+gap:9px;
+max-width:620px;
+margin:14px auto;
+padding:8px;
+border:2px solid #b9c5c8;
+border-radius:12px;
+background:linear-gradient(145deg,#1b3544,#07121b 70%);
+box-shadow:0 0 15px #0009;
+}
+#boxFeatured{
+min-width:0;
+min-height:310px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+border:2px solid #e9c778;
+border-radius:8px;
+padding:8px;
+color:#211a0d;
+background:linear-gradient(160deg,#fff0ca,#d6a75b 58%,#704b20);
+}
+#boxFeatured .ramosLabel{font-size:12px;font-weight:bold;color:#54340c}
+#boxRamosCard{
+width:100%;
+max-width:170px;
+padding:8px 5px;
+border:3px solid #f8e5a8;
+border-radius:12px;
+background:linear-gradient(145deg,#f8e6bd,#9d793d,#f6e4b6);
+box-shadow:0 0 12px #fff5b0;
+}
+#boxRamosCard .ramosPhoto{
+height:125px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:68px;
+background:linear-gradient(145deg,#263e4b,#111);
+border-radius:8px;
+}
+#boxRamosCard .ramosRating{font-size:39px;font-weight:bold;color:#53310b}
+#boxRamosCard .ramosName{font-weight:bold;font-size:15px}
+#boxRamosCard .ramosPos{font-size:12px}
+#boxPrizes{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:6px;
+}
+.boxPrize{
+min-width:0;
+min-height:70px;
+padding:6px 2px;
+border:1px solid #a9bac1;
+border-radius:6px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:3px;
+background:linear-gradient(145deg,#526978,#142532 70%);
+color:white;
+}
+.boxPrize:nth-child(3n+1){background:linear-gradient(145deg,#f4d7a2,#986a32);color:#241908}
+.boxPrize .prizeIcon{font-size:25px}
+.boxPrize b{font-size:12px}
+.boxPrize small{font-size:10px;color:inherit}
+#boxBottomBar{
+direction:rtl;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:8px;
+max-width:620px;
+margin:0 auto;
+padding:10px;
+border-radius:9px;
+background:linear-gradient(90deg,#06121a,#233d4b);
+border:1px solid #687d85;
+}
+#boxOpenButton{
+min-width:45%;
+border-radius:30px;
+background:linear-gradient(180deg,#fff0ce,#c18a42);
+color:#3c2508;
+border:2px solid #f9e0a7;
+font-size:17px;
+}
+#boxNextPrice{color:#ffe5a6;font-weight:bold}
+#boxResult{
+margin:14px auto;
+padding:12px;
+border:2px solid #45e08a;
+border-radius:14px;
+max-width:400px;
+background:#173528;
+}
+#boxResult .playerCard{margin:10px auto}
+#boxResult .rewardBig{font-size:24px;color:#ffe28a;font-weight:bold;margin:12px}
 #gameArea{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;padding:0;z-index:9999;overflow:hidden;background:#319b4e;touch-action:none}
 #gameCanvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;border:0;border-radius:0;margin:0;touch-action:none}
 #hud{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:9px;z-index:10002;display:flex;flex-direction:column;min-width:145px;background:#071d13ed;color:white;border:2px solid #45e08a;border-radius:10px;padding:5px 9px;box-shadow:0 2px 8px #0008;direction:ltr}
@@ -86,6 +184,17 @@ h2{color:#45e08a}
 #stick{width:38px;height:38px;left:18px;top:18px}
 .actionButtons{right:8px;bottom:calc(9px + env(safe-area-inset-bottom,0px));grid-template-columns:repeat(2,58px);gap:5px}
 .actionButtons button{min-height:47px;font-size:10px;padding:4px 1px}
+#boxBoard{grid-template-columns:minmax(112px,.8fr) minmax(0,1.3fr);gap:5px;padding:5px}
+#boxFeatured{min-height:270px;padding:5px}
+#boxRamosCard .ramosPhoto{height:105px;font-size:55px}
+#boxRamosCard .ramosRating{font-size:32px}
+#boxRamosCard .ramosName{font-size:12px}
+.boxPrize{min-height:62px}
+.boxPrize .prizeIcon{font-size:21px}
+.boxPrize b{font-size:10px}
+.boxPrize small{font-size:9px}
+#boxBottomBar{padding:8px;font-size:12px}
+#boxOpenButton{font-size:14px;padding:11px 5px}
 }
 </style>
 </head>
@@ -201,7 +310,6 @@ h2{color:#45e08a}
 <p>🪙 <span id="storeCoins">500</span> كوينز</p>
 <p class="gems">💎 <span id="storeGems">0</span> جواهر</p>
 <p>البطاقات المكررة: <span id="duplicateCount">0</span></p>
-
 <div id="storeTabs">
 <button onclick="showStoreTab('players')">👤 PLAYERS</button>
 <button onclick="showStoreTab('packs')">🎁 PACKS</button>
@@ -233,33 +341,38 @@ h2{color:#45e08a}
 </div>
 
 <div id="boxesView" class="hidden">
-<h2>📦 BOX STORE</h2>
-<p class="small">افتح بوكس واحصل على لاعب عشوائي!</p>
-<div class="boxGrid">
-<div class="boxItem">
-<div class="boxIcon">🥉</div>
-<h3>BRONZE BOX</h3>
-<p>🪙 2000 COINS</p>
-<button onclick="openCoinBox(2000)">OPEN BOX</button>
+<h2>📦 SPECIAL BOX</h2>
+<p class="small">افتح مرة واحدة واحصل على جائزة عشوائية!</p>
+<div id="boxBoard">
+<div id="boxFeatured">
+<div class="ramosLabel">⭐ SPECIAL PLAYER</div>
+<div id="boxRamosCard">
+<div class="ramosPhoto">⚽</div>
+<div class="ramosRating">105</div>
+<div class="ramosPos">CB</div>
+<div class="ramosName">SERGIO RAMOS</div>
+<div>🇪🇸 REAL MADRID</div>
 </div>
-<div class="boxItem">
-<div class="boxIcon">🥈</div>
-<h3>SILVER BOX</h3>
-<p>🪙 3000 COINS</p>
-<button onclick="openCoinBox(3000)">OPEN BOX</button>
+<div class="ramosLabel">فرصة للحصول على راموس 105</div>
 </div>
-<div class="boxItem">
-<div class="boxIcon">🥇</div>
-<h3>GOLD BOX</h3>
-<p>🪙 4000 COINS</p>
-<button onclick="openCoinBox(4000)">OPEN BOX</button>
+<div id="boxPrizes">
+<div class="boxPrize"><div class="prizeIcon">🪙</div><b>3000</b><small>COINS</small></div>
+<div class="boxPrize"><div class="prizeIcon">🪙</div><b>5000</b><small>COINS</small></div>
+<div class="boxPrize"><div class="prizeIcon">💎</div><b>25</b><small>GEMS</small></div>
+<div class="boxPrize"><div class="prizeIcon">💎</div><b>800</b><small>GEMS</small></div>
+<div class="boxPrize"><div class="prizeIcon">💎</div><b>1000</b><small>GEMS</small></div>
+<div class="boxPrize"><div class="prizeIcon">⚡</div><b>300</b><small>XP</small></div>
+<div class="boxPrize"><div class="prizeIcon">👟</div><b>85+</b><small>PLAYER</small></div>
+<div class="boxPrize"><div class="prizeIcon">⭐</div><b>90+</b><small>PLAYER</small></div>
+<div class="boxPrize"><div class="prizeIcon">🛡️</div><b>105</b><small>RAMOS</small></div>
 </div>
-<div class="boxItem">
-<div class="boxIcon">💎</div>
-<h3>DIAMOND BOX</h3>
-<p>🪙 5000 COINS</p>
-<button onclick="openCoinBox(5000)">OPEN BOX</button>
 </div>
+<div id="boxBottomBar">
+<div>
+<div id="boxNextPrice">🪙 الفتحة القادمة: 2000 كوين</div>
+<div class="small">السعر يزيد 1000 بعد كل فتحة</div>
+</div>
+<button id="boxOpenButton" onclick="openCoinBox()">افتح البوكس</button>
 </div>
 <div id="boxResult" class="hidden"></div>
 </div>
@@ -376,6 +489,17 @@ let dailyGoals=Number(localStorage.getItem("adamDailyGoals")||0);
 let dailyThreeWins=Number(localStorage.getItem("adamDailyThreeWins")||0);
 let dailyClaimed=localStorage.getItem("adamDailyClaimed")==="yes";
 
+/* سعر البوكس القادم محفوظ */
+let boxNextPrice=Math.max(2000,Number(localStorage.getItem("adamBoxNextPrice")||2000));
+function saveBoxPrice(){
+localStorage.setItem("adamBoxNextPrice",boxNextPrice);
+updateBoxPrice();
+}
+function updateBoxPrice(){
+const el=$("boxNextPrice");
+if(el)el.textContent="🪙 الفتحة القادمة: "+boxNextPrice.toLocaleString("en-US")+" كوين";
+}
+
 function save(){
 localStorage.setItem("adamCoins",coins);
 localStorage.setItem("adamGems",gems);
@@ -467,7 +591,6 @@ const market=[
 {id:"vinicius",name:"Vinícius Jr.",ar:"فينيسيوس جونيور",rating:95,pos:"LW",price:1100,cat:"special"},
 {id:"salah",name:"Mohamed Salah",ar:"محمد صلاح",rating:94,pos:"RW",price:950,cat:"special"},
 {id:"bellingham",name:"Jude Bellingham",ar:"جود بيلينجهام",rating:93,pos:"CM",price:850,cat:"special"},
-
 {id:"yamal",name:"Lamine Yamal",ar:"لامين يامال",rating:96,pos:"RW",price:1400,cat:"special"},
 {id:"scholes",name:"Paul Scholes",ar:"بول سكولز",rating:98,pos:"CM",price:2100,cat:"icons"},
 {id:"totti",name:"Francesco Totti",ar:"فرانشيسكو توتي",rating:99,pos:"CAM",price:2300,cat:"icons"},
@@ -480,10 +603,8 @@ const market=[
 {id:"casillas",name:"Iker Casillas",ar:"إيكر كاسياس",rating:98,pos:"GK",price:2100,cat:"icons"},
 {id:"neymar",name:"Neymar Jr.",ar:"نيمار",rating:100,pos:"LW",price:2500,cat:"special"},
 {id:"suarez",name:"Luis Suárez",ar:"لويس سواريز",rating:99,pos:"ST",price:2200,cat:"heroes"},
-
-/* أقوى خمسة مدافعين */
 {id:"maldini",name:"Paolo Maldini",ar:"باولو مالديني",rating:99,pos:"CB",price:2600,cat:"icons",defender:true},
-{id:"ramos",name:"Sergio Ramos",ar:"سيرجيو راموس",rating:99,pos:"CB",price:2500,cat:"heroes",defender:true},
+{id:"ramos",name:"Sergio Ramos",ar:"سيرجيو راموس",rating:105,pos:"CB",price:2500,cat:"heroes",defender:true},
 {id:"beckenbauer",name:"Franz Beckenbauer",ar:"فرانز بيكنباور",rating:98,pos:"CB",price:2400,cat:"icons",defender:true},
 {id:"baresi",name:"Franco Baresi",ar:"فرانكو باريزي",rating:98,pos:"CB",price:2350,cat:"icons",defender:true},
 {id:"cannavaro",name:"Fabio Cannavaro",ar:"فابيو كانافارو",rating:98,pos:"CB",price:2300,cat:"icons",defender:true}
@@ -560,7 +681,10 @@ $("playersView").classList.toggle("hidden",tab!=="players");
 $("packsView").classList.toggle("hidden",tab!=="packs");
 $("boxesView").classList.toggle("hidden",tab!=="boxes");
 if(tab==="players")showCategory("all");
-if(tab==="boxes")$("boxResult").classList.add("hidden");
+if(tab==="boxes"){
+$("boxResult").classList.add("hidden");
+updateBoxPrice();
+}
 }
 function showCategory(cat){
 $("storeCards").innerHTML="";
@@ -593,35 +717,75 @@ for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]
 return c;
 }
 
-/* نظام البوكسات: كل بوكس يعطي لاعباً عشوائياً */
-function openCoinBox(price){
-if(coins<price)return alert("الكوينز غير كافية لفتح البوكس!");
-let pool;
-if(price===2000){
-pool=market.filter(p=>p.rating>=80&&p.rating<=94);
-}else if(price===3000){
-pool=market.filter(p=>p.rating>=88&&p.rating<=97);
-}else if(price===4000){
-pool=market.filter(p=>p.rating>=93&&p.rating<=99);
-}else{
-pool=market.filter(p=>p.rating>=96);
-}
-if(!pool.length)pool=market;
-const player=pool[Math.floor(Math.random()*pool.length)];
+/* جوائز البوكس العشوائية */
+function openCoinBox(){
+const price=boxNextPrice;
+if(coins<price)return alert("الكوينز غير كافية لفتح البوكس! تحتاج "+price+" كوين.");
 coins-=price;
-let resultText="";
-if(owned.includes(player.id)){
-duplicateCards++;
-resultText="اللاعب مكرر! تمت إضافته إلى عداد البطاقات المكررة.";
+boxNextPrice+=1000;
+saveBoxPrice();
+
+const rewards=[
+{type:"coins",amount:3000,label:"3000 كوين",icon:"🪙"},
+{type:"coins",amount:5000,label:"5000 كوين",icon:"🪙"},
+{type:"gems",amount:25,label:"25 جوهرة",icon:"💎"},
+{type:"gems",amount:800,label:"800 جوهرة",icon:"💎"},
+{type:"gems",amount:1000,label:"1000 جوهرة",icon:"💎"},
+{type:"xp",amount:300,label:"300 XP",icon:"⚡"},
+{type:"player85",label:"لاعب 85+",icon:"👟"},
+{type:"player90",label:"لاعب 90+",icon:"⭐"},
+{type:"ramos",label:"راموس 105",icon:"🛡️"}
+];
+const reward=rewards[Math.floor(Math.random()*rewards.length)];
+let message="";
+let resultPlayer=null;
+
+if(reward.type==="coins"){
+coins+=reward.amount;
+message="مبروك! حصلت على "+reward.amount.toLocaleString("en-US")+" كوين 🪙";
+}else if(reward.type==="gems"){
+gems+=reward.amount;
+message="مبروك! حصلت على "+reward.amount.toLocaleString("en-US")+" جوهرة 💎";
+}else if(reward.type==="xp"){
+addXP(reward.amount);
+message="مبروك! حصلت على "+reward.amount+" XP ⚡";
 }else{
-owned.push(player.id);
-resultText="مبروك! حصلت على لاعب جديد.";
+if(reward.type==="ramos"){
+resultPlayer=getPlayer("ramos");
+}else{
+const min=reward.type==="player90"?90:85;
+let pool=market.filter(p=>p.rating>=min&&p.id!=="ramos");
+if(!pool.length)pool=market.filter(p=>p.rating>=min);
+resultPlayer=pool[Math.floor(Math.random()*pool.length)];
+}
+if(resultPlayer){
+if(owned.includes(resultPlayer.id)){
+duplicateCards++;
+message="طلعت لك بطاقة مكررة: "+resultPlayer.name;
+}else{
+owned.push(resultPlayer.id);
+message="مبروك! حصلت على لاعب جديد: "+resultPlayer.name;
+}
+}
 }
 save();
+
 const result=$("boxResult");
 result.classList.remove("hidden");
-result.innerHTML="<h3>🎉 BOX OPENED!</h3><p>"+resultText+"</p>";
-result.appendChild(renderPlayerCard(player,false));
+result.innerHTML="";
+const title=document.createElement("h3");
+title.textContent="🎉 BOX OPENED!";
+result.appendChild(title);
+const msg=document.createElement("div");
+msg.className="rewardBig";
+msg.textContent=message;
+result.appendChild(msg);
+if(resultPlayer)result.appendChild(renderPlayerCard(resultPlayer,false));
+const priceInfo=document.createElement("p");
+priceInfo.className="small";
+priceInfo.textContent="سعر الفتحة القادمة: "+boxNextPrice.toLocaleString("en-US")+" كوين";
+result.appendChild(priceInfo);
+result.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 function openMegaPack(){
@@ -690,14 +854,12 @@ let playersA=[],playersB=[],active=0,keys={},sprinting=false,skillUntil=0;
 const canvas=$("gameCanvas"),ctx=canvas.getContext("2d");
 const W=900,H=506;
 let ball={x:450,y:253,vx:0,vy:0,owner:null,passTarget:null};
-
 const difficultySettings={
 easy:{speed:1.75,passChance:.006,shotChance:.004,accuracy:.58,press:115,think:1.0},
 medium:{speed:2.25,passChance:.018,shotChance:.012,accuracy:.76,press:190,think:1.35},
 hard:{speed:2.85,passChance:.035,shotChance:.025,accuracy:.92,press:280,think:1.7}
 };
 let aiLastAction=0;
-
 function makeTeam(team){
 const arr=[];
 for(let i=0;i<mode;i++){
@@ -877,7 +1039,6 @@ function checkGoal(){
 if(ball.x<25&&ball.y>190&&ball.y<316){scoreB++;updateScore();resetAfterGoal()}
 else if(ball.x>875&&ball.y>190&&ball.y<316){
 scoreA++;
-/* لا توجد كوينز عند تسجيل الهدف */
 updateScore();resetAfterGoal();
 }
 }
@@ -1004,7 +1165,6 @@ running=false;sprinting=false;keys={};
 if(reward){
 dailyPlayed++;dailyGoals+=scoreA;
 if(scoreA>scoreB){
-/* مكافأة الفوز فقط: 100 كوين و100 جوهرة */
 coins+=100;
 gems+=100;
 dailyWins++;dailyThreeWins++;updateRank(true,false);
@@ -1028,6 +1188,7 @@ save();
 renderDaily();
 renderRank();
 renderFormation();
+updateBoxPrice();
 </script>
 </body>
 </html>
