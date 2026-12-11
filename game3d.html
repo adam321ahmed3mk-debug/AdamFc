@@ -384,11 +384,20 @@ loadAccount();alert("تم إنشاء حسابك بنجاح!");
 /* العملات والحفظ */
 let coins=Number(localStorage.getItem("adamCoins")??500);
 
-/* إضافة 10000 كوين لكل متصفح عند أول تشغيل بعد التحديث */
-if(localStorage.getItem("adamTenThousandApplied")!=="yes"){
-coins=10000;
+/*
+نظام مكافأة 20,000 كوين:
+- اللي استلم 10,000 في التحديث القديم، نضيف له 10,000 فقط.
+- اللي لم يستلم المكافأة القديمة، يحصل على 20,000.
+- علامة الإصدار تمنع تكرار المكافأة عند إعادة فتح اللعبة.
+*/
+if(localStorage.getItem("adamTwentyThousandApplied")!=="yes"){
+if(localStorage.getItem("adamTenThousandApplied")==="yes"){
+coins+=10000;
+}else{
+coins=20000;
+}
 localStorage.setItem("adamCoins",coins);
-localStorage.setItem("adamTenThousandApplied","yes");
+localStorage.setItem("adamTwentyThousandApplied","yes");
 }
 
 let gems=Number(localStorage.getItem("adamGems")??0);
