@@ -37,16 +37,38 @@ h2{color:#45e08a}
 .clubHotspot{left:21%;top:85%;width:21%;height:13%}
 .storeHotspot{left:43%;top:85%;width:21%;height:13%}
 .missionsHotspot{left:66%;top:85%;width:21%;height:13%}
-#formationPitch{position:relative;width:100%;max-width:650px;height:460px;margin:12px auto;border:3px solid white;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(0deg,#237b3d 0px,#237b3d 58px,#278746 58px,#278746 116px)}
+
+/* شكل MY CLUB */
+#club .panel{padding:10px}
+#clubTopInfo{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:8px auto 12px}
+.clubStat{background:linear-gradient(145deg,#203e2e,#0b1c14);border:1px solid #d8bd62;border-radius:10px;padding:8px 13px;min-width:105px}
+.clubStat small{display:block;color:#b8d4c4;font-size:11px}
+.clubStat strong{display:block;color:#ffe28a;font-size:23px;margin-top:3px}
+#clubValue{font-size:19px}
+#formationPitch{position:relative;width:100%;max-width:650px;height:490px;margin:12px auto;border:3px solid #e8f2e9;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(0deg,#237b3d 0px,#237b3d 58px,#278746 58px,#278746 116px);box-shadow:0 5px 18px #0008}
 .pitchLine{position:absolute;border:2px solid #ffffffa8;pointer-events:none}
 #midLine{top:0;bottom:0;left:50%;border-left:2px solid #ffffffa8}
 #centerCircle{width:105px;height:105px;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
 #boxTop{width:42%;height:75px;top:0;left:29%}
 #boxBottom{width:42%;height:75px;bottom:0;left:29%}
-.formationSlot{position:absolute;transform:translate(-50%,-50%);width:78px;min-height:75px;padding:4px;border-radius:9px;background:linear-gradient(145deg,#eee,#888);border:2px solid white;color:#171717;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:10px;z-index:2}
-.formationSlot .ovr{font-size:22px;font-weight:bold}
-.formationSlot.empty{background:#153b29;color:white;border:2px dashed #b8d4c4}
-#squadInfo{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;color:#ffd34e;font-weight:bold}
+#formationSlots{position:absolute;inset:0}
+.formationSlot{position:absolute;transform:translate(-50%,-50%);width:75px;min-height:76px;padding:4px 2px;border-radius:9px;background:linear-gradient(145deg,#fff1b8,#c99a39 60%,#fff0b0);border:2px solid #fff0b0;color:#211a0b;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:9px;z-index:2;box-shadow:0 3px 7px #0008}
+.formationSlot .ovr{font-size:24px;font-weight:bold;color:#69450b}
+.formationSlot .slotName{font-size:9px;font-weight:bold;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.formationSlot .slotPos{font-size:9px;background:#15291c;color:#fff;padding:2px 6px;border-radius:5px;margin-top:2px}
+.formationSlot.empty{background:linear-gradient(145deg,#17452c,#0b2518);color:white;border:2px dashed #d5e8d9;box-shadow:0 2px 7px #0007}
+.formationSlot.empty .ovr{color:#fff}
+.clubActions{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:12px auto}
+.clubActions button{min-width:29%;padding:12px 8px;font-size:12px}
+#reservesPanel,#gamePlansPanel{background:#0b1d14;border:1px solid #45e08a;border-radius:13px;padding:12px;margin:12px auto;max-width:650px}
+#reserveList{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.reserveCard{width:125px;min-height:150px;border:2px solid #d7bd69;border-radius:12px;padding:8px;background:linear-gradient(145deg,#e9e4cf,#927c4b);color:#211a0b;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+.reserveCard .rating{font-size:30px;font-weight:bold}
+.reserveCard button{width:100%;font-size:11px;padding:8px 3px;background:#173d29;color:white}
+.planButtons{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.planButtons button{min-width:90px;background:#173528;color:white;border:2px solid #b89a4b}
+.planButtons button.active{background:#45e08a;color:#062015;border-color:#fff0a0}
+#pickList{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 .playerCard{background:linear-gradient(145deg,#e8e8e8,#777);color:#171717;border-radius:12px;padding:12px;width:145px;font-weight:bold;border:2px solid white}
 .playerCard .rating{font-size:30px}
 .ronaldoCard{width:165px;min-height:260px;padding:9px;border:3px solid #e6c45a;border-radius:16px;color:#231b08;background:linear-gradient(145deg,#fff0a9,#c88b25 55%,#fff0a9);box-shadow:0 0 16px #e6c45a99}
@@ -54,7 +76,7 @@ h2{color:#45e08a}
 .ronaldoCard .rating{font-size:38px;color:#713900}
 .ronaldoCard button{width:100%;margin-top:7px;background:#713900;color:white}
 .defenderCard{background:linear-gradient(145deg,#d9f0ff,#4087b5 55%,#e9f8ff);border:3px solid #a8e4ff;color:#08263a;box-shadow:0 0 12px #55caff88}
-#storeCards,#packResults,#pickList,#sellCards{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+#storeCards,#packResults,#sellCards{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 #storeTabs,#categoryTabs{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
 #storeTabs button{padding:10px 12px;font-size:12px}
 .sellCard{background:linear-gradient(145deg,#243f32,#10251c);border:2px solid #45e08a;border-radius:13px;padding:12px;width:145px;color:white}
@@ -96,7 +118,11 @@ h2{color:#45e08a}
 .actionButtons button{padding:8px 2px;font-size:11px;min-height:54px;background:#071d13ed;color:white;border:2px solid #45e08a;border-radius:14px;touch-action:none}
 #gameArea>.small,#gameArea>button{display:none!important}
 @media(max-width:600px){
-#formationPitch{height:390px}
+#formationPitch{height:440px}
+.formationSlot{width:62px;min-height:67px;padding:3px 1px}
+.formationSlot .ovr{font-size:21px}
+.formationSlot .slotName{font-size:8px;max-width:57px}
+.clubActions button{min-width:30%;font-size:10px;padding:11px 4px}
 #hud{top:calc(7px + env(safe-area-inset-top,0px));left:7px;min-width:125px;padding:4px 7px}
 #score,#timer{font-size:11px;padding:5px 2px}
 #joystick{width:80px;height:80px;left:8px;bottom:calc(9px + env(safe-area-inset-bottom,0px))}
@@ -197,11 +223,25 @@ h2{color:#45e08a}
 <section id="club" class="hidden">
 <div class="panel">
 <h2>👥 MY CLUB</h2>
-<div id="squadInfo">
-<span>⭐ التقييم: <span id="teamRating">80</span></span>
-<span>📋 <span id="formationName">4-3-3</span></span>
+
+<div id="clubTopInfo">
+<div class="clubStat">
+<small>TEAM RATING</small>
+<strong id="teamRating">80</strong>
 </div>
-<p class="small">اضغط على أي مركز لتغيير اللاعب</p>
+<div class="clubStat">
+<small>GAME PLAN</small>
+<strong id="formationName">4-3-3</strong>
+</div>
+<div class="clubStat">
+<small>TEAM VALUE</small>
+<strong id="clubValue">0</strong>
+<small>COINS 🪙</small>
+</div>
+</div>
+
+<p class="small">اضغط على أي لاعب في الملعب لتغييره</p>
+
 <div id="formationPitch">
 <div class="pitchLine" id="midLine"></div>
 <div class="pitchLine" id="centerCircle"></div>
@@ -209,15 +249,34 @@ h2{color:#45e08a}
 <div class="pitchLine" id="boxBottom"></div>
 <div id="formationSlots"></div>
 </div>
-<h3>اختيار التشكيلة</h3>
-<button class="option" onclick="setFormation('4-3-3')">4-3-3</button>
-<button class="option" onclick="setFormation('4-4-2')">4-4-2</button>
-<button class="option" onclick="setFormation('4-2-3-1')">4-2-3-1</button>
+
+<div class="clubActions">
+<button onclick="toggleReserves()">👥 RESERVES</button>
+<button onclick="toggleGamePlans()">📋 GAME PLANS</button>
+<button onclick="showTeamEditing()">✏️ TEAM EDITING</button>
+</div>
+
+<div id="reservesPanel" class="hidden">
+<h3>👥 RESERVES</h3>
+<p class="small">اختار لاعب من الاحتياطي، وبعدها اضغط على المكان اللي عايز تحطه فيه.</p>
+<div id="reserveList"></div>
+<div id="reserveHint" class="small"></div>
+<button class="option" onclick="toggleReserves()">إغلاق الاحتياطي</button>
+</div>
+
+<div id="gamePlansPanel" class="hidden">
+<h3>📋 GAME PLANS</h3>
+<p class="small">اختار الخطة اللي تناسب فريقك</p>
+<div class="planButtons" id="planButtons"></div>
+<button class="option" onclick="toggleGamePlans()">إغلاق الخطط</button>
+</div>
+
 <div id="pickPlayer" class="hidden">
 <h3 id="pickTitle">اختر لاعباً</h3>
 <div id="pickList"></div>
 <button class="option" onclick="closePicker()">إغلاق</button>
 </div>
+
 <p><button onclick="showStore()">🛒 شراء لاعبين</button></p>
 <button class="option" onclick="goIntro()">رجوع للصورة الرئيسية</button>
 </div>
@@ -395,9 +454,13 @@ loadAccount();alert("تم إنشاء حسابك بنجاح!");
 
 /* العملات والحفظ */
 let coins=Number(localStorage.getItem("adamCoins")??500);
-
-/* تم إلغاء مكافأة الكوينز التلقائية عند الدخول.
-   الرصيد المحفوظ للاعب يظل كما هو. */
+let welcomeGiftAdded=false;
+if(localStorage.getItem("adamGift10000Claimed")!=="yes"){
+coins+=10000;
+localStorage.setItem("adamCoins",coins);
+localStorage.setItem("adamGift10000Claimed","yes");
+welcomeGiftAdded=true;
+}
 
 let gems=Number(localStorage.getItem("adamGems")??0);
 let xp=Number(localStorage.getItem("adamXP")||0);
@@ -420,7 +483,6 @@ let dailyGoals=Number(localStorage.getItem("adamDailyGoals")||0);
 let dailyThreeWins=Number(localStorage.getItem("adamDailyThreeWins")||0);
 let dailyClaimed=localStorage.getItem("adamDailyClaimed")==="yes";
 
-/* سعر البوكس القادم محفوظ */
 let boxNextPrice=Math.max(2000,Number(localStorage.getItem("adamBoxNextPrice")||2000));
 function saveBoxPrice(){
 localStorage.setItem("adamBoxNextPrice",boxNextPrice);
@@ -438,14 +500,15 @@ localStorage.setItem("adamXP",xp);
 localStorage.setItem("adamLevel",level);
 localStorage.setItem("adamOwned",JSON.stringify(owned));
 localStorage.setItem("adamDuplicates",duplicateCards);
-$("coins").textContent=coins;
-$("gems").textContent=gems;
+$("coins").textContent=coins.toLocaleString("en-US");
+$("gems").textContent=gems.toLocaleString("en-US");
 $("levelText").textContent="LEVEL "+level;
 $("playLevel").textContent="LEVEL "+level+" • XP "+xp;
-$("storeCoins").textContent=coins;
-$("storeGems").textContent=gems;
+$("storeCoins").textContent=coins.toLocaleString("en-US");
+$("storeGems").textContent=gems.toLocaleString("en-US");
 $("duplicateCount").textContent=duplicateCards;
 renderRank();
+if(typeof renderClubValue==="function")renderClubValue();
 }
 function saveDaily(){
 localStorage.setItem("adamDailyStart",dailyStart);
@@ -539,7 +602,6 @@ const market=[
 {id:"baresi",name:"Franco Baresi",ar:"فرانكو باريزي",rating:98,pos:"CB",price:2350,cat:"icons",defender:true},
 {id:"cannavaro",name:"Fabio Cannavaro",ar:"فابيو كانافارو",rating:98,pos:"CB",price:2300,cat:"icons",defender:true},
 
-/* 50 لاعب جديد من OVR 100 إلى 102 */
 {id:"neuer102",name:"Manuel Neuer",ar:"مانويل نوير",rating:102,pos:"GK",price:20000,cat:"icons"},
 {id:"vandersar102",name:"Edwin van der Sar",ar:"إدوين فان دير سار",rating:102,pos:"GK",price:20000,cat:"icons"},
 {id:"cech101",name:"Petr Čech",ar:"بيتر تشيك",rating:101,pos:"GK",price:15000,cat:"icons"},
@@ -595,7 +657,6 @@ const market=[
 {id:"shevchenko102",name:"Andriy Shevchenko",ar:"أندريه شيفتشينكو",rating:102,pos:"ST",price:20000,cat:"icons"}
 ];
 
-/* راموس موجود في البوكس فقط، وليس ضمن سوق اللاعبين */
 const boxOnlyPlayers=[
 {id:"ramos",name:"Sergio Ramos",ar:"سيرجيو راموس",rating:105,pos:"CB",price:0,cat:"heroes",defender:true}
 ];
@@ -618,8 +679,8 @@ const eliteIds=[
 ];
 
 const starters=[
-{id:"adam",name:"ADAM",ar:"لاعب أساسي",rating:80,pos:"ST",cat:"special"},
-{id:"starter",name:"PLAYER",ar:"لاعب أساسي",rating:80,pos:"CM",cat:"special"}
+{id:"adam",name:"ADAM",ar:"لاعب أساسي",rating:80,pos:"ST",cat:"special",price:0},
+{id:"starter",name:"PLAYER",ar:"لاعب أساسي",rating:80,pos:"CM",cat:"special",price:0}
 ];
 
 function getPlayer(id){
@@ -712,7 +773,7 @@ coins-=p.price;owned.push(id);save();showCategory("all");
 alert("مبروك! اشتريت "+p.name);
 }
 
-/* نظام بيع اللاعبين: كل لاعب يباع مقابل 500 كوين */
+/* نظام بيع اللاعبين */
 function renderSellPlayers(){
 const container=$("sellCards");
 container.innerHTML="";
@@ -746,16 +807,13 @@ if(id==="adam"||id==="starter")return alert("لا يمكن بيع اللاعبي
 if(!confirm("هل تريد بيع "+p.name+" مقابل 500 كوين؟"))return;
 
 owned=owned.filter(x=>x!==id);
-
-for(const slot in squad){
-if(squad[slot]===id)delete squad[slot];
-}
+for(const slot in squad){if(squad[slot]===id)delete squad[slot]}
 saveSquad();
-
 coins+=500;
 save();
 renderSellPlayers();
 renderFormation();
+renderReservePlayers();
 alert("تم بيع "+p.name+" وحصلت على 500 كوين!");
 }
 
@@ -802,7 +860,6 @@ resultPlayer=boxOnlyPlayers[0];
 }else{
 const min=reward.type==="player90"?90:85;
 let pool=market.filter(p=>p.rating>=min);
-if(!pool.length)pool=market.filter(p=>p.rating>=min);
 resultPlayer=pool[Math.floor(Math.random()*pool.length)];
 }
 if(resultPlayer){
@@ -847,7 +904,7 @@ $("packResults").innerHTML="<h3>🎉 تم فتح الباكج</h3><p>لاعبو�
 pack.forEach(p=>$("packResults").appendChild(renderPlayerCard(p,false)));
 }
 
-/* التشكيلة */
+/* نظام التشكيلات */
 const positions={
 "4-3-3":[
 {pos:"GK",x:50,y:91},{pos:"LB",x:17,y:72},{pos:"CB",x:39,y:76},{pos:"CB",x:61,y:76},{pos:"RB",x:83,y:72},
@@ -859,31 +916,151 @@ const positions={
 {pos:"ST",x:35,y:25},{pos:"ST",x:65,y:25}],
 "4-2-3-1":[
 {pos:"GK",x:50,y:91},{pos:"LB",x:17,y:72},{pos:"CB",x:39,y:76},{pos:"CB",x:61,y:76},{pos:"RB",x:83,y:72},
-{pos:"CDM",x:37,y:60},{pos:"CDM",x:63,y:60},{pos:"CAM",x:50,y:42},{pos:"LW",x:19,y:30},{pos:"RW",x:81,y:30},{pos:"ST",x:50,y:17}]
+{pos:"CDM",x:37,y:60},{pos:"CDM",x:63,y:60},{pos:"CAM",x:50,y:42},{pos:"LW",x:19,y:30},{pos:"RW",x:81,y:30},{pos:"ST",x:50,y:17}],
+"4-2-4":[
+{pos:"GK",x:50,y:91},{pos:"LB",x:17,y:72},{pos:"CB",x:39,y:76},{pos:"CB",x:61,y:76},{pos:"RB",x:83,y:72},
+{pos:"CDM",x:37,y:58},{pos:"CDM",x:63,y:58},
+{pos:"LW",x:15,y:27},{pos:"ST",x:38,y:20},{pos:"ST",x:62,y:20},{pos:"RW",x:85,y:27}],
+"3-5-2":[
+{pos:"GK",x:50,y:91},{pos:"CB",x:25,y:75},{pos:"CB",x:50,y:79},{pos:"CB",x:75,y:75},
+{pos:"LM",x:12,y:51},{pos:"CDM",x:33,y:59},{pos:"CM",x:50,y:49},{pos:"CM",x:67,y:59},{pos:"RM",x:88,y:51},
+{pos:"ST",x:36,y:23},{pos:"ST",x:64,y:23}],
+"3-4-3":[
+{pos:"GK",x:50,y:91},{pos:"CB",x:25,y:75},{pos:"CB",x:50,y:79},{pos:"CB",x:75,y:75},
+{pos:"LM",x:15,y:51},{pos:"CM",x:39,y:57},{pos:"CM",x:61,y:57},{pos:"RM",x:85,y:51},
+{pos:"LW",x:20,y:25},{pos:"ST",x:50,y:18},{pos:"RW",x:80,y:25}]
 };
+
 let squad=JSON.parse(localStorage.getItem("adamSquad")||'{"0":"adam","9":"starter"}');
 let selectedSlot=-1;
+let selectedReserveId=null;
+
 function saveSquad(){localStorage.setItem("adamSquad",JSON.stringify(squad))}
-function setFormation(f){formation=f;$("formationName").textContent=f;renderFormation()}
+
+function renderClubValue(){
+let total=0;
+owned.forEach(id=>{
+const p=getPlayer(id);
+if(p)total+=Number(p.price)||0;
+});
+const el=$("clubValue");
+if(el)el.textContent=total.toLocaleString("en-US");
+}
+
 function renderFormation(){
-$("formationName").textContent=formation;$("formationSlots").innerHTML="";
+$("formationName").textContent=formation;
+$("formationSlots").innerHTML="";
 positions[formation].forEach((s,i)=>{
-const p=squad[i]?getPlayer(squad[i]):null,d=document.createElement("div");
+const p=squad[i]?getPlayer(squad[i]):null;
+const d=document.createElement("div");
 d.className="formationSlot "+(p?"":"empty");
-d.style.left=s.x+"%";d.style.top=s.y+"%";
-d.innerHTML=p?`<span class="ovr">${p.rating}</span><span>${p.name}</span><span>${s.pos}</span>`:`<span class="ovr">+</span><span>إضافة لاعب</span><span>${s.pos}</span>`;
-d.onclick=()=>openPicker(i);$("formationSlots").appendChild(d);
+d.style.left=s.x+"%";
+d.style.top=s.y+"%";
+if(p){
+d.innerHTML=`<span class="ovr">${p.rating}</span><span class="slotName">${p.name}</span><span class="slotPos">${s.pos}</span>`;
+}else{
+d.innerHTML=`<span class="ovr">+</span><span class="slotName">ADD PLAYER</span><span class="slotPos">${s.pos}</span>`;
+}
+d.onclick=()=>openPicker(i);
+$("formationSlots").appendChild(d);
 });
 let total=0,count=0;
-positions[formation].forEach((s,i)=>{const p=getPlayer(squad[i]);if(p){total+=p.rating;count++}});
+positions[formation].forEach((s,i)=>{
+const p=getPlayer(squad[i]);
+if(p){total+=p.rating;count++}
+});
 $("teamRating").textContent=count?Math.round(total/count):0;
+renderClubValue();
+renderReservePlayers();
+renderPlanButtons();
 }
+
+function renderPlanButtons(){
+const holder=$("planButtons");
+if(!holder)return;
+holder.innerHTML="";
+Object.keys(positions).forEach(f=>{
+const b=document.createElement("button");
+b.textContent=f;
+b.className=formation===f?"active":"";
+b.onclick=()=>setFormation(f);
+holder.appendChild(b);
+});
+}
+
+function setFormation(f){
+if(!positions[f])return;
+formation=f;
+$("formationName").textContent=f;
+$("gamePlansPanel").classList.add("hidden");
+renderFormation();
+}
+
+function toggleReserves(){
+$("reservesPanel").classList.toggle("hidden");
+if(!$("reservesPanel").classList.contains("hidden")){
+$("gamePlansPanel").classList.add("hidden");
+renderReservePlayers();
+}
+}
+function toggleGamePlans(){
+$("gamePlansPanel").classList.toggle("hidden");
+if(!$("gamePlansPanel").classList.contains("hidden")){
+$("reservesPanel").classList.add("hidden");
+renderPlanButtons();
+}
+}
+function showTeamEditing(){
+$("reservesPanel").classList.remove("hidden");
+$("gamePlansPanel").classList.add("hidden");
+renderReservePlayers();
+alert("اختار لاعب من RESERVES وبعدها اضغط على مكان اللاعب اللي عايز تبدله.");
+}
+
+function renderReservePlayers(){
+const list=$("reserveList");
+if(!list)return;
+list.innerHTML="";
+const inSquad=Object.values(squad);
+const reserves=owned.filter(id=>!inSquad.includes(id)).map(getPlayer).filter(Boolean);
+if(!reserves.length){
+list.innerHTML='<p class="small">لا يوجد لاعبين احتياطي حالياً. اشتري لاعبين من المتجر أو أضف لاعبين إلى ناديك.</p>';
+return;
+}
+reserves.forEach(p=>{
+const card=document.createElement("div");
+card.className="reserveCard";
+card.innerHTML=`
+<div>⚽ PLAYER</div>
+<div class="rating">${p.rating}</div>
+<div><b>${p.name}</b></div>
+<div>${p.pos}</div>
+<button>اختيار اللاعب</button>
+`;
+card.querySelector("button").onclick=()=>{
+selectedReserveId=p.id;
+$("reserveHint").textContent="تم اختيار "+p.name+"، اضغط على المكان المطلوب في الملعب.";
+$("reserveHint").style.color="#ffe28a";
+};
+list.appendChild(card);
+});
+}
+
 function openPicker(i){
-selectedSlot=i;$("pickPlayer").classList.remove("hidden");
+selectedSlot=i;
+if(selectedReserveId){
+putPlayer(i,selectedReserveId);
+selectedReserveId=null;
+$("reserveHint").textContent="";
+return;
+}
+$("pickPlayer").classList.remove("hidden");
 $("pickTitle").textContent="اختر لاعباً لمركز "+positions[formation][i].pos;
 $("pickList").innerHTML="";
+const inSquad=Object.values(squad);
 owned.map(getPlayer).filter(Boolean).forEach(p=>{
-const d=document.createElement("div");d.className="playerCard";
+const d=document.createElement("div");
+d.className="playerCard";
 d.innerHTML=`<b>${p.rating}</b><br>${p.name}<br>${p.pos}<button>اختيار</button>`;
 d.querySelector("button").onclick=()=>putPlayer(i,p.id);
 $("pickList").appendChild(d);
@@ -891,9 +1068,15 @@ $("pickList").appendChild(d);
 }
 function putPlayer(i,id){
 for(let k in squad)if(squad[k]===id)delete squad[k];
-squad[i]=id;saveSquad();closePicker();renderFormation();
+squad[i]=id;
+saveSquad();
+closePicker();
+renderFormation();
 }
-function closePicker(){$("pickPlayer").classList.add("hidden");selectedSlot=-1}
+function closePicker(){
+$("pickPlayer").classList.add("hidden");
+selectedSlot=-1;
+}
 
 /* نظام المباراة والذكاء الاصطناعي */
 let running=false,scoreA=0,scoreB=0,matchDuration=120,matchStart=0;
@@ -1236,6 +1419,10 @@ renderDaily();
 renderRank();
 renderFormation();
 updateBoxPrice();
+
+if(welcomeGiftAdded){
+alert("مبروك! حصلت على 10000 كوين هدية 🪙");
+}
 </script>
 </body>
 </html>
