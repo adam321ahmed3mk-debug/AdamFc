@@ -223,25 +223,12 @@ h2{color:#45e08a}
 <section id="club" class="hidden">
 <div class="panel">
 <h2>👥 MY CLUB</h2>
-
 <div id="clubTopInfo">
-<div class="clubStat">
-<small>TEAM RATING</small>
-<strong id="teamRating">80</strong>
+<div class="clubStat"><small>TEAM RATING</small><strong id="teamRating">80</strong></div>
+<div class="clubStat"><small>GAME PLAN</small><strong id="formationName">4-3-3</strong></div>
+<div class="clubStat"><small>TEAM VALUE</small><strong id="clubValue">0</strong><small>COINS 🪙</small></div>
 </div>
-<div class="clubStat">
-<small>GAME PLAN</small>
-<strong id="formationName">4-3-3</strong>
-</div>
-<div class="clubStat">
-<small>TEAM VALUE</small>
-<strong id="clubValue">0</strong>
-<small>COINS 🪙</small>
-</div>
-</div>
-
 <p class="small">اضغط على أي لاعب في الملعب لتغييره</p>
-
 <div id="formationPitch">
 <div class="pitchLine" id="midLine"></div>
 <div class="pitchLine" id="centerCircle"></div>
@@ -249,13 +236,11 @@ h2{color:#45e08a}
 <div class="pitchLine" id="boxBottom"></div>
 <div id="formationSlots"></div>
 </div>
-
 <div class="clubActions">
 <button onclick="toggleReserves()">👥 RESERVES</button>
 <button onclick="toggleGamePlans()">📋 GAME PLANS</button>
 <button onclick="showTeamEditing()">✏️ TEAM EDITING</button>
 </div>
-
 <div id="reservesPanel" class="hidden">
 <h3>👥 RESERVES</h3>
 <p class="small">اختار لاعب من الاحتياطي، وبعدها اضغط على المكان اللي عايز تحطه فيه.</p>
@@ -263,20 +248,17 @@ h2{color:#45e08a}
 <div id="reserveHint" class="small"></div>
 <button class="option" onclick="toggleReserves()">إغلاق الاحتياطي</button>
 </div>
-
 <div id="gamePlansPanel" class="hidden">
 <h3>📋 GAME PLANS</h3>
 <p class="small">اختار الخطة اللي تناسب فريقك</p>
 <div class="planButtons" id="planButtons"></div>
 <button class="option" onclick="toggleGamePlans()">إغلاق الخطط</button>
 </div>
-
 <div id="pickPlayer" class="hidden">
 <h3 id="pickTitle">اختر لاعباً</h3>
 <div id="pickList"></div>
 <button class="option" onclick="closePicker()">إغلاق</button>
 </div>
-
 <p><button onclick="showStore()">🛒 شراء لاعبين</button></p>
 <button class="option" onclick="goIntro()">رجوع للصورة الرئيسية</button>
 </div>
@@ -294,7 +276,6 @@ h2{color:#45e08a}
 <button onclick="showStoreTab('packs')">🎁 PACKS</button>
 <button onclick="showStoreTab('boxes')">📦 BOX</button>
 </div>
-
 <div id="playersView">
 <h3>PLAYER STORE</h3>
 <div id="categoryTabs">
@@ -306,14 +287,12 @@ h2{color:#45e08a}
 <div id="storeCards"></div>
 <button id="loadMorePlayers" onclick="loadMorePlayers()">عرض لاعبين أكثر</button>
 </div>
-
 <div id="sellView" class="hidden">
 <h3>💰 SELL YOUR PLAYERS</h3>
 <p class="small">كل لاعب تبيعه تحصل مقابله على 500 كوين ثابتة.</p>
 <div id="sellCards"></div>
 <div id="sellEmpty" class="small hidden">لا يوجد لاعبون للبيع حالياً.</div>
 </div>
-
 <div id="packsView" class="hidden">
 <div class="packBox">
 <div class="packImage">🎁</div>
@@ -325,7 +304,6 @@ h2{color:#45e08a}
 </div>
 <div id="packResults"></div>
 </div>
-
 <div id="boxesView" class="hidden">
 <h2>📦 SPECIAL BOX</h2>
 <p class="small">افتح مرة واحدة واحصل على جائزة عشوائية!</p>
@@ -362,7 +340,6 @@ h2{color:#45e08a}
 </div>
 <div id="boxResult" class="hidden"></div>
 </div>
-
 <button class="option" onclick="goIntro()">رجوع للصورة الرئيسية</button>
 </div>
 </section>
@@ -452,13 +429,14 @@ localStorage.setItem("adamAccountCreated","yes");
 loadAccount();alert("تم إنشاء حسابك بنجاح!");
 }
 
-/* العملات والحفظ */
+/* العملات والهدية */
 let coins=Number(localStorage.getItem("adamCoins")??500);
 let welcomeGiftAdded=false;
-if(localStorage.getItem("adamGift10000Claimed")!=="yes"){
-coins+=10000;
+
+if(localStorage.getItem("adamGift50000Claimed")!=="yes"){
+coins+=50000;
 localStorage.setItem("adamCoins",coins);
-localStorage.setItem("adamGift10000Claimed","yes");
+localStorage.setItem("adamGift50000Claimed","yes");
 welcomeGiftAdded=true;
 }
 
@@ -1421,7 +1399,7 @@ renderFormation();
 updateBoxPrice();
 
 if(welcomeGiftAdded){
-alert("مبروك! حصلت على 10000 كوين هدية 🪙");
+alert("مبروك! حصلت على 50000 كوين هدية 🪙");
 }
 </script>
 </body>
