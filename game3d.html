@@ -579,7 +579,7 @@ const market=[
 {id:"ronaldo",name:"Cristiano Ronaldo",ar:"كريستيانو رونالدو",rating:107,pos:"ST",price:20000,cat:"special",image:"https://cdn.mos.cms.futurecdn.net/xMPzqqmDPDkJzMuVpq2zvD.jpg"},
 {id:"messi",name:"Lionel Messi",ar:"ليونيل ميسي",rating:99,pos:"RW",price:1500,cat:"special"},
 {id:"pele",name:"Pelé",ar:"بيليه",rating:98,pos:"ST",price:2200,cat:"icons"},
-{id:"maradona",name:"Diego Maradona",ar:"مارادونا",rating:98,pos:"CAM",price:2100,cat:"icons"},
+{id:"maradona",name:"Diego Maradona",ar:"مارادونا",rating:98,pos:"ST",price:2100,cat:"icons"},
 {id:"zidane",name:"Zinedine Zidane",ar:"زين الدين زيدان",rating:97,pos:"CAM",price:1900,cat:"icons"},
 {id:"ronaldinho",name:"Ronaldinho",ar:"رونالدينيو",rating:97,pos:"LW",price:1800,cat:"icons"},
 {id:"gullit",name:"Ruud Gullit",ar:"رود خوليت",rating:96,pos:"CM",price:1700,cat:"icons"},
@@ -604,10 +604,14 @@ const market=[
 {id:"neymar",name:"Neymar Jr.",ar:"نيمار",rating:100,pos:"LW",price:2500,cat:"special"},
 {id:"suarez",name:"Luis Suárez",ar:"لويس سواريز",rating:99,pos:"ST",price:2200,cat:"heroes"},
 {id:"maldini",name:"Paolo Maldini",ar:"باولو مالديني",rating:99,pos:"CB",price:2600,cat:"icons",defender:true},
-{id:"ramos",name:"Sergio Ramos",ar:"سيرجيو راموس",rating:105,pos:"CB",price:2500,cat:"heroes",defender:true},
 {id:"beckenbauer",name:"Franz Beckenbauer",ar:"فرانز بيكنباور",rating:98,pos:"CB",price:2400,cat:"icons",defender:true},
 {id:"baresi",name:"Franco Baresi",ar:"فرانكو باريزي",rating:98,pos:"CB",price:2350,cat:"icons",defender:true},
 {id:"cannavaro",name:"Fabio Cannavaro",ar:"فابيو كانافارو",rating:98,pos:"CB",price:2300,cat:"icons",defender:true}
+];
+
+/* راموس موجود في البوكس فقط، وليس ضمن سوق اللاعبين */
+const boxOnlyPlayers=[
+{id:"ramos",name:"Sergio Ramos",ar:"سيرجيو راموس",rating:105,pos:"CB",price:0,cat:"heroes",defender:true}
 ];
 
 const normalPlayers=[];
@@ -623,7 +627,7 @@ const eliteIds=[
 "gullit","henry","ginola","yaya","mbappe","haaland",
 "vinicius","salah","bellingham","yamal","scholes","totti",
 "sneijder","jordialba","danialves","pique","buffon","courtois",
-"casillas","neymar","suarez","maldini","ramos","beckenbauer",
+"casillas","neymar","suarez","maldini","beckenbauer",
 "baresi","cannavaro"
 ];
 
@@ -631,7 +635,14 @@ const starters=[
 {id:"adam",name:"ADAM",ar:"لاعب أساسي",rating:80,pos:"ST",cat:"special"},
 {id:"starter",name:"PLAYER",ar:"لاعب أساسي",rating:80,pos:"CM",cat:"special"}
 ];
-function getPlayer(id){return market.find(p=>p.id===id)||starters.find(p=>p.id===id)}
+
+/* البحث عن اللاعب في السوق أو لاعبي البوكس أو الأساسيين */
+function getPlayer(id){
+return market.find(p=>p.id===id)||
+boxOnlyPlayers.find(p=>p.id===id)||
+starters.find(p=>p.id===id);
+}
+
 function chooseDifficulty(d,b){
 difficulty=d;
 document.querySelectorAll("#play button.option").forEach(x=>x.classList.remove("active"));
@@ -705,6 +716,9 @@ storePage++;
 $("loadMorePlayers").classList.toggle("hidden",end>=currentStoreList.length);
 }
 function buyPlayer(id){
+if(boxOnlyPlayers.some(p=>p.id===id)){
+return alert("سيرجيو راموس موجود في البوكس فقط! لا يمكن شراؤه من السوق.");
+}
 const p=getPlayer(id);
 if(!p||owned.includes(id))return alert("أنت تمتلك هذا اللاعب بالفعل!");
 if(coins<p.price)return alert("الكوينز غير كافية!");
@@ -751,10 +765,10 @@ addXP(reward.amount);
 message="مبروك! حصلت على "+reward.amount+" XP ⚡";
 }else{
 if(reward.type==="ramos"){
-resultPlayer=getPlayer("ramos");
+resultPlayer=boxOnlyPlayers[0];
 }else{
 const min=reward.type==="player90"?90:85;
-let pool=market.filter(p=>p.rating>=min&&p.id!=="ramos");
+let pool=market.filter(p=>p.rating>=min);
 if(!pool.length)pool=market.filter(p=>p.rating>=min);
 resultPlayer=pool[Math.floor(Math.random()*pool.length)];
 }
