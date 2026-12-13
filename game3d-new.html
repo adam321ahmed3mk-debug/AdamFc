@@ -148,6 +148,13 @@ h2{color:#45e08a}
 #boxBottomBar{padding:8px;font-size:12px}
 #boxOpenButton{font-size:14px;padding:11px 5px}
 }
+
+/* ADAM FC EVENTS */
+#eventsPanel{max-width:760px;margin:12px auto;background:linear-gradient(145deg,#10251c,#173b2a);border:2px solid #d7b84f;border-radius:16px;padding:14px}
+#eventsPanel .eventTeam{display:inline-block;background:#0b1d14;border:1px solid #45e08a;border-radius:9px;padding:8px;margin:4px}
+#eventProgress{background:#07130f;border-radius:10px;padding:10px;margin:10px 0}
+#eventProgressBar{height:10px;background:#45e08a;border-radius:8px;width:0%}
+
 </style>
 </head>
 <body>
@@ -225,6 +232,18 @@ h2{color:#45e08a}
 <button class="option" onclick="chooseMode(11,this)">11 VS 11</button>
 <p><button onclick="startGame()">ابدأ المباراة ⚽</button></p>
 <button class="option" onclick="goIntro()">رجوع للصورة الرئيسية</button>
+</div>
+<div id="eventsPanel">
+<h2>🏆 EVENTS</h2>
+<p>اختر بطولة وادخل العب بنفسك بماتشات 11 ضد 11.</p>
+<div class="eventTeam">🌍 دوري أبطال أوروبا</div>
+<p class="small">36 فريقاً • مرحلة دوري من 8 مباريات • أدوار إقصائية حتى النهائي</p>
+<div id="eventProgress"><div id="eventStatus">لم تبدأ البطولة بعد</div><div style="height:10px;background:#294536;border-radius:8px;margin-top:8px"><div id="eventProgressBar"></div></div></div>
+<div id="eventOpponent" class="small">اضغط ابدأ البطولة للعب أول مباراة.</div>
+<div id="clStandings" style="overflow-x:auto;margin:12px 0"></div>
+<div id="clKnockout" style="margin:10px 0"></div>
+<button onclick="startChampionsLeague()">🏆 ابدأ / العب المباراة القادمة</button>
+<button class="option" onclick="resetChampionsLeague()">إعادة البطولة</button>
 </div>
 </section>
 
@@ -1238,7 +1257,7 @@ matchWasBehind=false;matchBarHit=false;matchShooterGoals={};lastShooter=null;
 running=true;keys={};matchStart=Date.now();aiLastAction=Date.now();
 $("timer").textContent="02:00";updateScore();draw();requestAnimationFrame(loop);
 }
-function updateScore(){$("score").textContent=accountName+" "+scoreA+" - "+scoreB+" CPU"}
+function updateScore(){const rival=window.adamCLOpponent||"CPU";$("score").textContent=accountName+" "+scoreA+" - "+scoreB+" "+rival}
 function updateTimer(){
 const elapsed=Math.floor((Date.now()-matchStart)/1000);
 const left=Math.max(0,matchDuration-elapsed);
@@ -1572,6 +1591,103 @@ alert("تم إنهاء المباراة بدون مكافأة.");
 }
 save();goIntro();
 }
+
+/* ADAM FC - FULL CHAMPIONS LEAGUE MODE */
+const clTeams=["Real Madrid","Manchester City","Barcelona","Bayern Munich","Liverpool","Arsenal","Paris Saint-Germain","Inter","AC Milan","Juventus","Chelsea","Atletico Madrid","Borussia Dortmund","Napoli","Benfica","Porto","Ajax","RB Leipzig","Tottenham","Manchester United","Newcastle United","Sevilla","Roma","Lazio","Sporting CP","Shakhtar Donetsk","Feyenoord","PSV","Club Brugge","Celtic","Salzburg","Galatasaray","Fenerbahce","Monaco","Marseille","ADAM FC"];
+const CL_USER="ADAM FC";
+let clState=null,clMatch=false;
+function clFresh(){return {active:false,phase:"league",played:0,table:clTeams.map(name=>({name,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,pts:0})),schedule:[],leagueOpponents:[],pending:null,stageTeams:[],stagePairs:[],stageWinners:[],knockoutRound:0,done:false,claimed:false,history:[]}}
+function clLoad(){try{const x=JSON.parse(localStorage.getItem("adamChampionsLeague")||"null");if(x&&x.table&&x.schedule&&x.table.length===36)return x}catch(e){}return clFresh()}
+clState=clLoad();
+function clSave(){localStorage.setItem("adamChampionsLeague",JSON.stringify(clState));renderCL()}
+function clRandScore(){return Math.floor(Math.random()*4)}
+function clSimResult(a,b){return {a,b,ga:clRandScore(),gb:clRandScore()}}
+function clBuildSchedule(){
+ let ring=clTeams.slice(0,35).concat([CL_USER]), rounds=[];
+ for(let r=0;r<35;r++){let fixtures=[];for(let i=0;i<18;i++){let a=ring[i],b=ring[35-i];if(r%2)[a,b]=[b,a];fixtures.push({a,b,played:false,ga:null,gb:null})}rounds.push(fixtures);ring=[ring[0],ring[35],...ring.slice(1,35)]}
+ clState.schedule=rounds.slice(0,8);clState.leagueOpponents=[];
+ clState.schedule.forEach((fixtures,ri)=>fixtures.forEach(f=>{if(f.a===CL_USER||f.b===CL_USER){clState.leagueOpponents[ri]=f.a===CL_USER?f.b:f.a}else{const z=clSimResult(f.a,f.b);f.played=true;f.ga=z.ga;f.gb=z.gb;clApplyTable(f.a,f.b,z.ga,z.gb)}}));
+}
+function clApplyTable(a,b,ga,gb){let A=clState.table.find(x=>x.name===a),B=clState.table.find(x=>x.name===b);if(!A||!B)return;A.played++;B.played++;A.gf+=ga;A.ga+=gb;B.gf+=gb;B.ga+=ga;if(ga>gb){A.wins++;A.pts+=3;B.losses++}else if(ga<gb){B.wins++;B.pts+=3;A.losses++}else{A.draws++;B.draws++;A.pts++;B.pts++}}
+function clStandings(){return clState.table.slice().sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.name.localeCompare(b.name))}
+function clUserRank(){return clStandings().findIndex(x=>x.name===CL_USER)+1}
+function clPhaseName(){return ({league:"مرحلة الدوري",playoff:"ملحق التأهل",r16:"دور الـ16",qf:"ربع النهائي",sf:"نصف النهائي",final:"النهائي",won:"بطل دوري الأبطال 🏆",out:"انتهت مشاركة ADAM FC"})[clState.phase]||"دوري الأبطال"}
+function renderCL(){
+ const status=document.getElementById("eventStatus"),opp=document.getElementById("eventOpponent"),bar=document.getElementById("eventProgressBar"),stand=document.getElementById("clStandings"),ko=document.getElementById("clKnockout");if(!status)return;
+ status.textContent=clPhaseName()+" | مباريات الدوري: "+clState.played+"/8"+(clState.active?" | مركزك: "+(clState.played===8?clUserRank():"قيد التحديث"):"");
+ let pct=clState.phase==="league"?clState.played/8*45:clState.phase==="playoff"?55:clState.phase==="r16"?68:clState.phase==="qf"?80:clState.phase==="sf"?90:clState.phase==="final"?96:100;bar.style.width=pct+"%";
+ if(clState.phase==="league"&&clState.active&&clState.played<8)opp.textContent="الجولة "+(clState.played+1)+" من 8: ADAM FC ضد "+clState.leagueOpponents[clState.played]+" — مباراة 11 ضد 11";
+ else if(clState.pending)opp.textContent="المباراة القادمة: ADAM FC ضد "+clState.pending.opponent+" — "+clPhaseName();
+ else if(clState.phase==="won")opp.textContent="مبروك! أكملت البطولة واستلمت المكافأة.";
+ else if(clState.phase==="out")opp.textContent="لم يتأهل فريقك للمرحلة التالية.";
+ else opp.textContent=clState.active?"جارٍ تجهيز المرحلة التالية...":"ابدأ بطولة جديدة من الزر.";
+ if(stand){const rows=clStandings();stand.innerHTML='<h3>📊 جدول ترتيب الـ36 فريقاً</h3><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:480px"><thead><tr style="color:#ffe28a"><th>#</th><th style="text-align:left">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>نقاط</th></tr></thead><tbody>'+rows.map((t,i)=>'<tr style="background:'+(t.name===CL_USER?'#315c3c':i<8?'#173c2a':i<24?'#263b30':'#101c17')+'"><td>'+(i+1)+'</td><td style="text-align:left">'+t.name+'</td><td>'+t.played+'</td><td>'+t.wins+'</td><td>'+t.draws+'</td><td>'+t.losses+'</td><td>'+t.gf+'</td><td>'+t.ga+'</td><td><b>'+t.pts+'</b></td></tr>').join('')+'</tbody></table><p class="small">الأول إلى الثامن: تأهل مباشر لدور الـ16 • من 9 إلى 24: ملحق • من 25 إلى 36: خروج.</p>'}
+ if(ko){ko.innerHTML=clState.history.length?'<h3>🏆 نتائج الأدوار الإقصائية</h3>'+clState.history.map(x=>'<div class="mission">'+x+'</div>').join(''):'<p class="small">سيظهر مسار الأدوار الإقصائية بعد نهاية مرحلة الدوري.</p>'}
+}
+function clStart(){
+ if(clState.active){if(clState.done)return alert("البطولة انتهت. اضغط إعادة البطولة لبدء نسخة جديدة.");return clPlayNext()}
+ clState=clFresh();clState.active=true;clBuildSchedule();clSave();clPlayNext();
+}
+function clPlayNext(){
+ if(!clState.active||clState.done||clMatch)return;
+ if(clState.phase==="league"){
+  if(clState.played>=8){clFinishLeague();return}
+  const opponent=clState.leagueOpponents[clState.played];clState.pending={opponent,phase:"league"};
+ }else if(clState.pending==null){return alert("لا توجد مباراة جاهزة حالياً.")}
+ clMatch=true;mode=11;window.adamCLOpponent=clState.pending?clState.pending.opponent:"CPU";startGame();
+}
+function startChampionsLeague(){if(!clState.active||clState.done)clStart();else clPlayNext()}
+function clFinishLeague(){
+ const rank=clStandings(),pos=clUserRank();
+ if(pos<=8){clState.phase="r16";const top8=rank.slice(0,8).map(x=>x.name);clState.stageTeams=clMakeR16Teams(top8,clBuildPlayoffWinners());clPrepareStage("r16",clState.stageTeams)}
+ else if(pos<=24){clState.phase="playoff";clState.stageTeams=clPlayoffSeedOrder(rank.slice(8,24).map(x=>x.name));clPrepareStage("playoff",clState.stageTeams)}
+ else{clState.phase="out";clState.done=true;clState.history.push("ADAM FC أنهى مرحلة الدوري في المركز "+pos+" ولم يتأهل.")}
+ clSave();
+}
+function clPlayoffSeedOrder(teams){const a=[];for(let i=0;i<8;i++)a.push(teams[i],teams[15-i]);return a}
+function clBuildPlayoffWinners(){
+ const rank=clStandings(),teams=clPlayoffSeedOrder(rank.slice(8,24).map(x=>x.name)),w=[];
+ for(let i=0;i<teams.length;i+=2){const z=clSimResult(teams[i],teams[i+1]),winner=z.ga===z.gb?(Math.random()<.5?teams[i]:teams[i+1]):(z.ga>z.gb?teams[i]:teams[i+1]);w.push(winner);clState.history.push("ملحق: "+teams[i]+" "+z.ga+"-"+z.gb+" "+teams[i+1]+" — تأهل "+winner)}
+ clState.playoffWinners=w;return w;
+}
+function clMakeR16Teams(top8,playoffWinners){const a=[];for(let i=0;i<8;i++)a.push(top8[i],playoffWinners[7-i]);return a;}
+function clPrepareStage(phase,teams){
+ let list=teams.slice();if(!list.includes(CL_USER)){clState.phase="out";clState.done=true;return}
+ let userIndex=list.indexOf(CL_USER),opponentIndex=(userIndex%2===0?userIndex+1:userIndex-1);if(opponentIndex<0||opponentIndex>=list.length)opponentIndex=(userIndex+1)%list.length;
+ let opponent=list[opponentIndex];const userPairIndex=Math.floor(Math.min(userIndex,opponentIndex)/2);clState.pending={phase,opponent,pairIndex:userPairIndex};clState.stageTeams=list;clState.stageWinners=[];
+ for(let i=0;i<list.length;i+=2){let a=list[i],b=list[i+1];if(!a||!b)continue;if(a===CL_USER||b===CL_USER)continue;let z=clSimResult(a,b),winner=z.ga===z.gb?(Math.random()<.5?a:b):(z.ga>z.gb?a:b);clState.stageWinners[i/2]=winner;clState.history.push(phase+": "+a+" "+z.ga+"-"+z.gb+" "+b+" — تأهل "+winner)}
+}
+function clAfterMatch(){
+ if(!clMatch)return;clMatch=false;const p=clState.pending;if(!p)return;
+ const ga=scoreA,gb=scoreB,won=ga>gb,draw=ga===gb;clState.history.push(p.phase+": ADAM FC "+ga+"-"+gb+" "+p.opponent);
+ if(p.phase==="league"){
+  const f=clState.schedule.flat().find(x=>!x.played&&(x.a===CL_USER||x.b===CL_USER));if(f){f.played=true;f.ga=f.a===CL_USER?ga:gb;f.gb=f.a===CL_USER?gb:ga;clApplyTable(f.a,f.b,f.ga,f.gb)}
+  clState.played++;clState.pending=null;
+  if(clState.played>=8)clFinishLeague();
+ }else{
+  let userWins=won;if(draw){userWins=Math.random()<.5;alert("انتهت بالتعادل! ركلات الترجيح: "+(userWins?"ADAM FC تأهل":"الفريق المنافس تأهل"))}
+  if(userWins)clState.stageWinners[p.pairIndex]=CL_USER;
+  if(!userWins){clState.phase="out";clState.done=true;clState.pending=null;clState.history.push("خرج ADAM FC من البطولة.")}
+  else{
+   const winners=clState.stageWinners.filter(Boolean);clState.pending=null;
+   if(p.phase==="playoff"){
+    clState.playoffWinners=winners;const top8=clStandings().slice(0,8).map(x=>x.name);clState.phase="r16";clPrepareStage("r16",clMakeR16Teams(top8,winners));
+   }else if(p.phase==="r16"){clState.phase="qf";clPrepareStage("qf",winners)}
+   else if(p.phase==="qf"){clState.phase="sf";clPrepareStage("sf",winners)}
+   else if(p.phase==="sf"){clState.phase="final";clPrepareStage("final",winners)}
+   else if(p.phase==="final"){
+    clState.phase="won";clState.done=true;
+    if(!clState.claimed){coins+=20000;trainingPoints+=500;gems+=3000;clState.claimed=true;save();saveTraining();alert("🏆 بطل دوري الأبطال! جائزتك: 20,000 كوين + 500 نقطة تطوير + 3,000 جوهرة!")}
+   }
+  }
+ }
+ clSave();
+}
+function resetChampionsLeague(){if(!confirm("هل تريد إعادة بطولة دوري الأبطال من البداية؟ سيتم مسح تقدم البطولة فقط."))return;clState=clFresh();clSave();alert("تم تجهيز بطولة جديدة من 36 فريقاً!")}
+const originalCLEndMatch=endMatch;
+endMatch=function(reward){const wasCL=clMatch;originalCLEndMatch(reward);if(wasCL&&reward)clAfterMatch();else if(wasCL)clMatch=false};
+const originalCLShowPlay=showPlay;showPlay=function(){originalCLShowPlay();renderCL()};
+renderCL();
 
 /* تشغيل أولي */
 loadAccount();
