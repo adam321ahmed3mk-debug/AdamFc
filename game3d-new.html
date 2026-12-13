@@ -311,6 +311,7 @@ h2{color:#45e08a}
 <button onclick="showCategory('icons')">⭐ ICONS</button>
 <button onclick="showCategory('heroes')">🦸 HEROES</button>
 <button onclick="showCategory('special')">🌟 PLAYERS</button>
+<button onclick="showCategory('egypt')">🇪🇬 منتخب مصر</button>
 </div>
 <div id="storeCards"></div>
 <button id="loadMorePlayers" onclick="loadMorePlayers()">عرض لاعبين أكثر</button>
@@ -844,6 +845,27 @@ const market=[
 {id:"shevchenko102",name:"Andriy Shevchenko",ar:"أندريه شيفتشينكو",rating:102,pos:"ST",price:20000,cat:"icons"}
 ];
 
+
+const egyptNationalPlayers=[
+{id:"egypt_salah",name:"Mohamed Salah",ar:"محمد صلاح",rating:104,pos:"RW",price:25000,cat:"egypt"},
+{id:"egypt_marmoush",name:"Omar Marmoush",ar:"عمر مرموش",rating:104,pos:"ST",price:24000,cat:"egypt"},
+{id:"egypt_emam",name:"Emam Ashour",ar:"إمام عاشور",rating:103,pos:"CM",price:22000,cat:"egypt"},
+{id:"egypt_zizo",name:"Ahmed Sayed Zizo",ar:"أحمد سيد زيزو",rating:103,pos:"RW",price:21000,cat:"egypt"},
+{id:"egypt_shenawy",name:"Mohamed El Shenawy",ar:"محمد الشناوي",rating:103,pos:"GK",price:20000,cat:"egypt"},
+{id:"egypt_abdelmonem",name:"Mohamed Abdelmonem",ar:"محمد عبد المنعم",rating:103,pos:"CB",price:20000,cat:"egypt",defender:true},
+{id:"egypt_trezeguet",name:"Mahmoud Trezeguet",ar:"محمود تريزيجيه",rating:102,pos:"LW",price:18000,cat:"egypt"},
+{id:"egypt_mostafa",name:"Mostafa Mohamed",ar:"مصطفى محمد",rating:102,pos:"ST",price:18000,cat:"egypt"},
+{id:"egypt_hamdy",name:"Hamdy Fathy",ar:"حمدي فتحي",rating:102,pos:"CDM",price:17000,cat:"egypt"},
+{id:"egypt_fattouh",name:"Ahmed Fattouh",ar:"أحمد فتوح",rating:102,pos:"LB",price:16000,cat:"egypt",defender:true},
+{id:"egypt_marwan",name:"Marwan Attia",ar:"مروان عطية",rating:101,pos:"CM",price:15000,cat:"egypt"},
+{id:"egypt_hany",name:"Mohamed Hany",ar:"محمد هاني",rating:101,pos:"RB",price:14000,cat:"egypt",defender:true},
+{id:"egypt_rabia",name:"Rami Rabia",ar:"رامي ربيعة",rating:101,pos:"CB",price:13000,cat:"egypt",defender:true},
+{id:"egypt_shobeir",name:"Mostafa Shobeir",ar:"مصطفى شوبير",rating:101,pos:"GK",price:13000,cat:"egypt"},
+{id:"egypt_ibrahim",name:"Ibrahim Adel",ar:"إبراهيم عادل",rating:101,pos:"LW",price:14000,cat:"egypt"},
+{id:"egypt_hossam",name:"Hossam Abdelmaguid",ar:"حسام عبد المجيد",rating:100,pos:"CB",price:12000,cat:"egypt",defender:true}
+];
+market.push(...egyptNationalPlayers);
+
 const boxOnlyPlayers=[
 {id:"ramos",name:"Sergio Ramos",ar:"سيرجيو راموس",rating:105,pos:"CB",price:0,cat:"heroes",defender:true}
 ];
@@ -908,7 +930,7 @@ ${withButton?`<div>🪙 ${p.price.toLocaleString("en-US")}</div><button>شراء
 }else{
 d.className="playerCard "+(p.defender?"defenderCard":cardClass(p.cat||"special"));
 d.innerHTML=`
-<div>${p.defender?"🛡️ DEFENDER":p.cat==="icons"?"⭐ ICON":p.cat==="heroes"?"🦸 HERO":"⚽ PLAYER"}</div>
+<div>${p.cat==="egypt"?"🇪🇬 EGYPT":p.defender?"🛡️ DEFENDER":p.cat==="icons"?"⭐ ICON":p.cat==="heroes"?"🦸 HERO":"⚽ PLAYER"}</div>
 <div class="rating">${rating}</div>
 <div>${p.pos}</div>
 <div>${p.name}</div>
