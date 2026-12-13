@@ -1,67 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ADAM FC</title>
-<style>
-:root{--bg:#07130f;--panel:#10251c;--panel2:#173528;--green:#45e08a;--gold:#ffd66b;--muted:#a8c0b2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1b5638 0,#07130f 48%);color:#f4fff8;font-family:system-ui,Tahoma,Arial}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 5%;border-bottom:1px solid #31513f;background:#081710cc;position:sticky;top:0;z-index:2}
-.logo{font-weight:1000;font-size:25px;letter-spacing:1px;color:var(--green)}.coins{background:#26351c;border:1px solid #8d9e38;border-radius:22px;padding:8px 14px;color:var(--gold);font-weight:bold}
-main{max-width:1100px;margin:auto;padding:22px 16px}.hero{background:linear-gradient(115deg,#174b32,#0c2118 65%);border:1px solid #2c6546;border-radius:22px;padding:25px;margin-bottom:20px;display:flex;justify-content:space-between;gap:12px;align-items:center}.hero h1{font-size:clamp(28px,5vw,48px);margin:0 0 6px}.hero p{color:#c2d9cb;margin:0}.hero .ball{font-size:65px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab,button{border:0;border-radius:12px;padding:11px 16px;background:#203b2c;color:white;font-weight:800;cursor:pointer}.tab.active,button.primary{background:var(--green);color:#062013}.tab:hover,button:hover{filter:brightness(1.12)}section{display:none}section.active{display:block}.panel{background:#10251c;border:1px solid #254b36;border-radius:18px;padding:18px;margin-bottom:16px}.panel h2{margin:0 0 14px}.modes,.players,.squad{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
-.mode{background:linear-gradient(145deg,#1b4932,#10251c);border:1px solid #3b7654;border-radius:15px;padding:18px;text-align:center}.mode b{display:block;font-size:25px;color:var(--green);margin-bottom:5px}
-.card{min-height:205px;border-radius:15px;padding:12px;color:#142018;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 18px #0006;position:relative;overflow:hidden}
-.card.gold{background:linear-gradient(145deg,#fff2ad,#c99c43)}.card.icon{background:linear-gradient(145deg,#fff7d0,#d6b76a)}.card.hero{background:linear-gradient(145deg,#d6a4ff,#7047a8);color:#fff}.card.silver{background:linear-gradient(145deg,#f1f4f4,#89989c)}
-.card .rating{font-size:30px;font-weight:1000}.card .name{font-size:19px;font-weight:1000}.card .type{font-size:11px;font-weight:900;letter-spacing:1px}.card .stats{font-size:12px;font-weight:800;line-height:1.6}.card button{background:#142a1d;color:#fff;padding:8px;margin-top:7px}
-.playerbox{background:#183629;border:1px solid #315a42;border-radius:16px;padding:10px}.playerbox .card{min-height:170px}.playerbox p{margin:8px 0 0;color:#d3e8da;font-size:13px}
-.pitch{height:330px;border:3px solid #d9f5df;border-radius:12px;background:repeating-linear-gradient(90deg,#176b3b 0 12.5%,#1b7742 12.5% 25%);position:relative;overflow:hidden}
-.pitch:before{content:"";position:absolute;left:50%;top:0;height:100%;border-left:2px solid #d9f5df}.pitch:after{content:"";position:absolute;left:40%;top:35%;width:20%;height:30%;border:2px solid #d9f5df;border-radius:50%}
-.dot{position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;border:2px solid #10251c;box-shadow:0 2px 5px #0008}.dot.red{background:#ff6767}
-.small{color:var(--muted);font-size:13px}.notice{background:#2b2817;border:1px solid #74632b;color:#ffe6a0;border-radius:12px;padding:12px;margin-top:14px;font-size:13px}
-@media(max-width:550px){header{padding:12px}.hero{padding:18px}.hero .ball{font-size:42px}.panel{padding:13px}}
-</style></head>
-<body>
-<header><div class="logo">⚽ ADAM FC</div><div class="coins">🪙 <span id="coins">1500</span> Coins</div></header>
-<main>
-<div class="hero"><div><h1>ابنِ فريق أحلامك</h1><p>ابدأ بتشكيلة Silver، العب واجمع Coins واشترِ نجومك.</p></div><div class="ball">🏆</div></div>
-<nav>
-<button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="squad">فريقي</button><button class="tab" data-tab="market">سوق اللاعبين</button><button class="tab" data-tab="match">المباريات</button>
-</nav>
-<section id="home" class="active">
-<div class="panel"><h2>اختر نمط المباراة</h2><div class="modes">
-<div class="mode"><b>2 ضد 2</b><span class="small">مباراة سريعة</span></div><div class="mode"><b>5 ضد 5</b><span class="small">ملعب متوسط</span></div><div class="mode"><b>11 ضد 11</b><span class="small">مباراة كاملة</span></div>
-</div><p class="small">اختار النمط من صفحة المباريات لبدء تجربة الملعب.</p><button class="primary" onclick="show('match')">العب الآن</button></div>
-<div class="panel"><h2>نظام اللعبة</h2><p>كل لاعب يبدأ بفريق Silver. اجمع Coins من المباريات واشترِ لاعبين Gold وIcon وHero من السوق.</p></div>
-</section>
-<section id="squad">
-<div class="panel"><h2>تشكيلتي – Silver</h2><p class="small">دي تشكيلة البداية. تقدر تستبدل الخانات بلاعبين تشتريهم من السوق في التحديثات القادمة.</p><div class="squad" id="squadCards"></div></div>
-</section>
-<section id="market">
-<div class="panel"><h2>سوق اللاعبين</h2><p class="small">عروض تجريبية — الأسعار والكوينات للتجربة داخل النموذج.</p><div class="players" id="marketCards"></div></div>
-</section>
-<section id="match">
-<div class="panel"><h2>اختيار المباراة</h2><div class="modes"><button onclick="startMatch(2)">2 ضد 2</button><button onclick="startMatch(5)">5 ضد 5</button><button onclick="startMatch(11)">11 ضد 11</button></div><p id="matchTitle" class="small">اختار عدد اللاعبين.</p><div class="pitch" id="pitch"></div><p class="small">نموذج ملعب تجريبي لعرض الفكرة، وليس مباراة أونلاين فعلية.</p><button class="primary" onclick="finishMatch()">إنهاء المباراة + مكافأة تجريبية</button></div>
-</section>
-<div class="notice">تنبيه: دي نسخة أولية لواجهة ADAM FC ونظام الفريق والسوق والملعب. ليست بمستوى FIFA بعد، ولا تحتوي حاليًا على لعب أونلاين حقيقي أو تحكم كامل باللاعبين. الأونلاين يحتاج سيرفر وبرمجة إضافية.</div>
-</main>
+<meta http-equiv="refresh" content="0;url=game3d-new.html">
 <script>
-let coins=1500, owned=[];
-const starters=[["حارس Silver",75],["مدافع Silver",74],["مدافع Silver",74],["وسط Silver",75],["وسط Silver",74],["مهاجم Silver",76]];
-const players=[
-{name:"Cristiano Ronaldo",rating:99,type:"GOLD",kind:"gold",price:9000,stats:"PAC 92 • SHO 99 • PAS 88"},
-{name:"Lionel Messi",rating:99,type:"GOLD",kind:"gold",price:9000,stats:"PAC 93 • SHO 98 • PAS 99"},
-{name:"Legend Icon",rating:98,type:"ICON",kind:"icon",price:15000,stats:"أسطورة • مهارات مميزة"},
-{name:"Football Hero",rating:96,type:"HERO",kind:"hero",price:11000,stats:"بطل • أداء استثنائي"},
-{name:"Kylian Mbappé",rating:98,type:"GOLD",kind:"gold",price:8500,stats:"PAC 99 • SHO 96 • PAS 90"},
-{name:"Kevin De Bruyne",rating:97,type:"GOLD",kind:"gold",price:7000,stats:"PAC 82 • SHO 91 • PAS 99"}
-];
-function show(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id===id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id))}
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>show(b.dataset.tab));
-function card(p,buttonText,onclick){return `<div class="card ${p.kind}"><div><div class="type">${p.type}</div><div class="rating">${p.rating}</div><div class="name">${p.name}</div></div><div><div class="stats">${p.stats||"PAC 76 • SHO 74 • PAS 73"}</div>${buttonText?`<button onclick="${onclick}">${buttonText}</button>`:""}</div></div>`}
-function render(){document.getElementById("coins").textContent=coins.toLocaleString();document.getElementById("marketCards").innerHTML=players.map((p,i)=>`<div class="playerbox">${card(p,"شراء 🪙 "+p.price,`buy(${i})`)}<p>السعر: ${p.price.toLocaleString()} Coins</p></div>`).join("");document.getElementById("squadCards").innerHTML=[...starters.map(p=>({name:p[0],rating:p[1],type:"SILVER",kind:"silver",stats:"PAC 75 • SHO 74 • PAS 73"})),...owned].map(p=>`<div class="playerbox">${card(p)}</div>`).join("")}
-function buy(i){let p=players[i];if(owned.includes(p)){alert("اللاعب موجود بالفعل في تشكيلتك.");return}if(coins<p.price){alert("Coins غير كافية. العب مباريات واجمع كوينات أكثر.");return}coins-=p.price;owned.push(p);render();alert("تم شراء "+p.name+" وإضافته إلى فريقك!")}
-function startMatch(n){show("match");document.getElementById("matchTitle").textContent="تم اختيار مباراة "+n+" ضد "+n+" — ملعب تجريبي";let pitch=document.getElementById("pitch");pitch.innerHTML="";let count=n===2?2:n===5?5:11;for(let i=0;i<count;i++){let a=document.createElement("i");a.className="dot";a.style.left=(8+(i%4)*10)+"%";a.style.top=(10+Math.floor(i/4)*25)+"%";pitch.appendChild(a);let b=document.createElement("i");b.className="dot red";b.style.left=(62+(i%4)*9)+"%";b.style.top=(10+Math.floor(i/4)*25)+"%";pitch.appendChild(b)}}
-function finishMatch(){coins+=250;render();alert("مبروك! حصلت على 250 Coins تجريبية.");}
-render();
-</script></body></html>
+window.location.replace("game3d-new.html");
+</script>
+</head>
+<body style="background:#07130f;color:white;text-align:center;font-family:Arial;padding:40px">
+<h2>⚽ ADAM FC</h2>
+<p>جاري فتح النسخة الجديدة...</p>
+<a href="game3d-new.html" style="color:#45e08a">اضغط هنا لفتح اللعبة</a>
+</body>
+</html>
