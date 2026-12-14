@@ -33,11 +33,23 @@ h2{color:#45e08a}
 #introScreen{position:fixed;inset:0;width:100%;height:100dvh;z-index:99999;background:#07130f;display:flex;justify-content:center;align-items:center;overflow:hidden}
 #introImageBox{position:absolute;inset:0;width:100%;height:100%}
 #introCover{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
-.imageHotspot{position:absolute;background:transparent;border:0;border-radius:18px;padding:0}
-.playHotspot{left:30%;top:67%;width:40%;height:17%}
-.clubHotspot{left:21%;top:85%;width:21%;height:13%}
-.storeHotspot{left:43%;top:85%;width:21%;height:13%}
-.missionsHotspot{left:66%;top:85%;width:21%;height:13%}
+.imageHotspot{position:absolute;background:transparent!important;border:0!important;border-radius:18px;padding:0;z-index:2;min-width:0;min-height:0;box-shadow:none;outline:none;-webkit-tap-highlight-color:transparent}
+/* Touch zones match the new ADAM FC cover artwork (1536 x 1024). */
+.playHotspot{left:52%;top:17%;width:47%;height:39%}
+.clubHotspot{left:0%;top:57%;width:25%;height:43%}
+.storeHotspot{left:25%;top:57%;width:26%;height:43%}
+.eventsHotspot{left:50%;top:57%;width:27%;height:43%}
+.missionsHotspot{left:76%;top:57%;width:24%;height:43%}
+.mailHotspot{left:79%;top:0;width:10%;height:12%}
+.settingsHotspot{left:88%;top:0;width:6%;height:12%}
+.friendsHotspot{left:94%;top:0;width:6%;height:12%}
+.accountHotspot{left:0;top:0;width:30%;height:12%}
+#rewardModal,#settingsModal,#friendsModal{position:fixed;inset:0;z-index:100000;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px}
+.modalCard{width:min(420px,94vw);background:linear-gradient(145deg,#102d62,#07152e);border:2px solid #ffd45a;border-radius:20px;padding:22px;box-shadow:0 0 30px #087bff88;color:white}
+.modalCard h2{color:#ffe17a;margin-top:0}
+.modalCard .modalClose{background:#31496c;color:white;margin:8px}
+.modalCard .rewardClaim{background:linear-gradient(180deg,#fff0a0,#f4a900);color:#241500;border:2px solid white;font-size:18px;padding:13px 24px}
+.modalCard p{line-height:1.7}
 
 /* MY CLUB */
 #club .panel{padding:10px}
@@ -162,12 +174,20 @@ h2{color:#45e08a}
 <section id="introScreen">
 <div id="introImageBox">
 <img id="introCover" src="cover(1).jpg" alt="ADAM FC">
-<button class="imageHotspot playHotspot" onclick="showPlay()"></button>
-<button class="imageHotspot clubHotspot" onclick="showClub()"></button>
-<button class="imageHotspot storeHotspot" onclick="showStore()"></button>
-<button class="imageHotspot missionsHotspot" onclick="showMissions()"></button>
+<button class="imageHotspot playHotspot" aria-label="PLAY" onclick="showPlay()"></button>
+<button class="imageHotspot clubHotspot" aria-label="MY CLUB" onclick="showClub()"></button>
+<button class="imageHotspot storeHotspot" aria-label="STORE" onclick="showStore()"></button>
+<button class="imageHotspot eventsHotspot" aria-label="EVENTS" onclick="showEvents()"></button>
+<button class="imageHotspot missionsHotspot" aria-label="MISSIONS" onclick="showMissions()"></button>
+<button class="imageHotspot mailHotspot" aria-label="المكافآت" onclick="openWeeklyReward()"></button>
+<button class="imageHotspot settingsHotspot" aria-label="الإعدادات" onclick="openSettings()"></button>
+<button class="imageHotspot friendsHotspot" aria-label="الأصدقاء" onclick="openFriends()"></button>
+<button class="imageHotspot accountHotspot" aria-label="الحساب" onclick="openSettings()"></button>
 </div>
 </section>
+<div id="rewardModal" class="hidden" onclick="if(event.target===this)closeModal('rewardModal')"><div class="modalCard"><h2>✉️ مكافأة ADAM FC الأسبوعية</h2><div id="weeklyRewardMessage"></div><p style="font-size:28px;color:#ffe17a;font-weight:bold">🪙 10,000 COINS</p><button id="claimWeeklyButton" class="rewardClaim" onclick="claimWeeklyReward()">استلام المكافأة</button><br><button class="modalClose" onclick="closeModal('rewardModal')">إغلاق</button></div></div>
+<div id="settingsModal" class="hidden" onclick="if(event.target===this)closeModal('settingsModal')"><div class="modalCard"><h2>⚙️ الإعدادات والحساب</h2><div id="settingsAccountInfo"></div><button onclick="openAccountScreen()">عرض الحساب</button><br><button class="modalClose" onclick="closeModal('settingsModal')">إغلاق</button></div></div>
+<div id="friendsModal" class="hidden" onclick="if(event.target===this)closeModal('friendsModal')"><div class="modalCard"><h2>👥 الأصدقاء</h2><p>قائمة الأصدقاء ستتوفر عند تفعيل اللعب الجماعي عبر الإنترنت.</p><button class="modalClose" onclick="closeModal('friendsModal')">إغلاق</button></div></div>
 
 <header id="mainHeader" class="hidden">
 <div class="logo">⚽ ADAM FC</div>
@@ -420,6 +440,8 @@ function goIntro(){
 running=false;hideAll();
 $("mainHeader").classList.add("hidden");
 $("introScreen").classList.remove("hidden");
+closeModal("rewardModal");closeModal("settingsModal");closeModal("friendsModal");
+save();
 }
 function openSection(id){
 $("introScreen").classList.add("hidden");
@@ -432,6 +454,40 @@ function showPlay(){openSection("play");save();renderRank()}
 function showClub(){openSection("club");renderFormation()}
 function showStore(){openSection("store");showStoreTab("players");save()}
 function showMissions(){openSection("missions");renderDaily();renderTraining()}
+function showEvents(){openSection("play");save();renderRank();renderCL();setTimeout(()=>$("eventsPanel").scrollIntoView({behavior:"smooth",block:"start"}),80)}
+function closeModal(id){const el=$(id);if(el)el.classList.add("hidden")}
+function openAccountScreen(){closeModal("settingsModal");openSection("home");loadAccount();window.scrollTo(0,0)}
+function openSettings(){
+ if(localStorage.getItem("adamAccountCreated")!=="yes"){openAccountScreen();alert("أنشئ حسابك مرة واحدة أولاً، وبعدها الإعدادات هتفتح عادي.");return}
+ $("settingsAccountInfo").textContent="الحساب: "+accountName+" | النادي: "+teamName+" | المستوى: "+level;
+ $("settingsModal").classList.remove("hidden");
+}
+function openFriends(){$("friendsModal").classList.remove("hidden")}
+function cairoDateParts(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",weekday:"short"}).formatToParts(new Date());
+ const o={};parts.forEach(p=>o[p.type]=p.value);return o;
+}
+function weeklyThursdayKey(){
+ const p=cairoDateParts();const d=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)));
+ const day=d.getUTCDay();const sinceThursday=(day-4+7)%7;d.setUTCDate(d.getUTCDate()-sinceThursday);
+ return d.toISOString().slice(0,10);
+}
+function openWeeklyReward(){
+ const p=cairoDateParts(),key=weeklyThursdayKey(),claimed=localStorage.getItem("adamThursdayRewardClaimed");
+ const isThursday=p.weekday==="Thu";const btn=$("claimWeeklyButton");
+ if(claimed===key){$("weeklyRewardMessage").textContent="استلمت مكافأة هذا الأسبوع بالفعل. ارجع الخميس القادم!";btn.disabled=true;btn.textContent="تم الاستلام ✓"}
+ else if(isThursday){$("weeklyRewardMessage").textContent="مكافأة الخميس جاهزة! استلمها مرة واحدة هذا الأسبوع.";btn.disabled=false;btn.textContent="استلام 10,000 كوين"}
+ else{$("weeklyRewardMessage").textContent="المكافأة الأسبوعية تظهر يوم الخميس بتوقيت مصر. موعدها القادم الخميس.";btn.disabled=true;btn.textContent="متاحة يوم الخميس فقط"}
+ $("rewardModal").classList.remove("hidden");
+}
+function claimWeeklyReward(){
+ const p=cairoDateParts(),key=weeklyThursdayKey();
+ if(p.weekday!=="Thu"){alert("مكافأة الخميس متاحة يوم الخميس بتوقيت مصر فقط.");openWeeklyReward();return}
+ if(localStorage.getItem("adamThursdayRewardClaimed")===key){openWeeklyReward();return}
+ coins+=10000;localStorage.setItem("adamThursdayRewardClaimed",key);save();openWeeklyReward();
+ $("weeklyRewardMessage").textContent="مبروك! تمت إضافة 10,000 كوين إلى رصيدك.";
+ $("claimWeeklyButton").disabled=true;$("claimWeeklyButton").textContent="تم الاستلام ✓";
+}
 
 /* الحساب */
 let accountName=localStorage.getItem("adamAccountName")||"PLAYER";
