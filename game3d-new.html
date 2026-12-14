@@ -192,6 +192,13 @@ h2{color:#45e08a}
 #play.heroes-mode>.panel:first-child{display:none}
 @media(min-width:700px){#eventsPanel .heroCard{flex-basis:350px}#eventsPanel .heroTrack{padding-left:calc((100vw - 350px)/2);padding-right:calc((100vw - 350px)/2)}}
 
+/* FIX: allow vertical page scrolling on the HEROES screen on mobile */
+html,body{overflow-x:hidden;overflow-y:auto!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch}
+#play.heroes-mode{height:auto;min-height:100vh;overflow:visible!important;touch-action:pan-y!important}
+#play.heroes-mode #eventsPanel{height:auto;min-height:100vh;overflow:visible!important;padding-bottom:36px}
+#play.heroes-mode .heroTrack{touch-action:pan-x pan-y!important;overscroll-behavior-x:contain;overflow-y:visible;padding-bottom:30px}
+#play.heroes-mode .heroCard{flex-shrink:0}
+
 </style>
 </head>
 <body>
