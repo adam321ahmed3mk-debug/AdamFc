@@ -167,6 +167,31 @@ h2{color:#45e08a}
 #eventProgress{background:#07130f;border-radius:10px;padding:10px;margin:10px 0}
 #eventProgressBar{height:10px;background:#45e08a;border-radius:8px;width:0%}
 
+
+/* HEROES horizontal event screen */
+#eventsPanel{max-width:none;width:100%;min-height:calc(100vh - 90px);margin:0;padding:16px 0 28px;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 5%,#3442a0 0%,#101c50 42%,#050b20 100%);overflow:hidden}
+#eventsPanel .heroesTop{direction:ltr;display:flex;align-items:center;justify-content:space-between;padding:4px 18px 12px;gap:12px}
+#eventsPanel .heroesTitle{font-size:30px;letter-spacing:3px;color:#fff;text-shadow:0 0 16px #9aa8ff;font-weight:900}
+#eventsPanel .goldenTab{border:1px solid #ffe28a;border-radius:8px;padding:8px 13px;background:linear-gradient(120deg,#7250db,#263b9e);color:#fff;font-weight:900;box-shadow:0 0 15px #9b80ff66}
+#eventsPanel .heroesSub{color:#dbe4ff;text-align:left;padding:0 18px;margin:0 0 12px;font-size:13px}
+#eventsPanel .heroTrack{display:flex;direction:ltr;gap:18px;overflow-x:auto;overflow-y:hidden;padding:12px 22px 24px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;touch-action:pan-x;}
+#eventsPanel .heroCard{position:relative;flex:0 0 min(78vw,330px);min-height:420px;scroll-snap-align:center;border:2px solid #9da8ff;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#7566ef,#302b9b 52%,#10183d);box-shadow:0 10px 30px #0008;color:white;text-align:center;padding:18px 15px 16px}
+#eventsPanel .heroCard.unlocked{border-color:#ffe18a;box-shadow:0 0 24px #ffe18a55,0 10px 30px #0008}
+#eventsPanel .heroCard .heroNumber{font-size:12px;color:#dbe2ff;letter-spacing:2px}
+#eventsPanel .heroCard .heroArt{height:175px;display:flex;align-items:center;justify-content:center;font-size:104px;filter:drop-shadow(0 10px 12px #0008)}
+#eventsPanel .heroCard h3{font-size:22px;margin:5px 0;color:#fff}
+#eventsPanel .heroCard p{font-size:13px;line-height:1.55;color:#e5e8ff;min-height:58px}
+#eventsPanel .heroReward{margin:10px auto;color:#ffe28a;font-weight:bold}
+#eventsPanel .heroPlay{background:linear-gradient(#fff0ad,#d39a32);color:#281900;border:2px solid #fff1b8;padding:11px 24px}
+#eventsPanel .heroLock{position:absolute;inset:0;background:#05091b99;display:flex;align-items:center;justify-content:center;font-size:50px;backdrop-filter:blur(2px)}
+#eventsPanel .heroCard.unlocked .heroLock{display:none}
+#eventsPanel .heroProgress{margin:0 18px 12px;background:#111a48;border:1px solid #6878d9;border-radius:10px;padding:10px;color:#fff;text-align:center}
+#eventsPanel .heroProgressBar{height:8px;border-radius:8px;background:#27336f;margin-top:8px;overflow:hidden}
+#eventsPanel .heroProgressBar span{display:block;height:100%;background:linear-gradient(90deg,#8df4ff,#ffe18a);width:0}
+#eventsPanel .heroBack{margin:8px 18px;background:#26356d;color:white;border:1px solid #8b9cff}
+#play.heroes-mode>.panel:first-child{display:none}
+@media(min-width:700px){#eventsPanel .heroCard{flex-basis:350px}#eventsPanel .heroTrack{padding-left:calc((100vw - 350px)/2);padding-right:calc((100vw - 350px)/2)}}
+
 </style>
 </head>
 <body>
@@ -254,16 +279,20 @@ h2{color:#45e08a}
 <button class="option" onclick="goIntro()">رجوع للصورة الرئيسية</button>
 </div>
 <div id="eventsPanel">
-<h2>🏆 EVENTS</h2>
-<p>اختر بطولة وادخل العب بنفسك بماتشات 11 ضد 11.</p>
-<div class="eventTeam">🌍 دوري أبطال أوروبا</div>
-<p class="small">36 فريقاً • مرحلة دوري من 8 مباريات • أدوار إقصائية حتى النهائي</p>
-<div id="eventProgress"><div id="eventStatus">لم تبدأ البطولة بعد</div><div style="height:10px;background:#294536;border-radius:8px;margin-top:8px"><div id="eventProgressBar"></div></div></div>
-<div id="eventOpponent" class="small">اضغط ابدأ البطولة للعب أول مباراة.</div>
-<div id="clStandings" style="overflow-x:auto;margin:12px 0"></div>
-<div id="clKnockout" style="margin:10px 0"></div>
-<button onclick="startChampionsLeague()">🏆 ابدأ / العب المباراة القادمة</button>
-<button class="option" onclick="resetChampionsLeague()">إعادة البطولة</button>
+<div class="heroesTop"><div><div style="font-size:12px;letter-spacing:4px;color:#bfcaff;font-weight:bold;text-align:left">EVENTS</div><div class="heroesTitle">HEROES</div></div><div class="goldenTab">⭐ EVENT GOLDEN PLAYER</div></div>
+<p class="heroesSub">HISTORY • LEGENDS • GREAT MOMENTS</p>
+<div class="heroProgress"><div id="heroProgressText">0 / 8 MATCHES WON</div><div class="heroProgressBar"><span id="heroProgressFill"></span></div></div>
+<div class="heroTrack" id="heroTrack">
+ <article class="heroCard unlocked" data-stage="0"><div class="heroNumber">MATCH 01</div><div class="heroArt">🇪🇸</div><h3>THE GOLDEN STRIKE</h3><p>ابدأ رحلة الأبطال مع لحظة التتويج التاريخية.</p><div class="heroReward">🪙 1,000 COINS</div><button class="heroPlay" onclick="startHeroMatch(0)">PLAY MATCH</button></article>
+ <article class="heroCard" data-stage="1"><div class="heroNumber">MATCH 02</div><div class="heroArt">🧤</div><h3>BREAKING THE CURSE</h3><p>اختبر مهارتك في مواجهة أسطورية جديدة.</p><div class="heroReward">🪙 1,500 COINS</div><button class="heroPlay" onclick="startHeroMatch(1)">PLAY MATCH</button><div class="heroLock">🔒</div></article>
+ <article class="heroCard" data-stage="2"><div class="heroNumber">MATCH 03</div><div class="heroArt">🏆</div><h3>FIRST TROPHY</h3><p>واصل طريقك نحو صناعة المجد.</p><div class="heroReward">🪙 2,000 COINS</div><button class="heroPlay" onclick="startHeroMatch(2)">PLAY MATCH</button><div class="heroLock">🔒</div></article>
+ <article class="heroCard" data-stage="3"><div class="heroNumber">MATCH 04</div><div class="heroArt">⚽</div><h3>THE FINAL TEST</h3><p>مواجهة قوية تنتظر بطلًا حقيقيًا.</p><div class="heroReward">🪙 2,500 COINS</div><button class="heroPlay" onclick="startHeroMatch(3)">PLAY MATCH</button><div class="heroLock">🔒</div></article>
+ <article class="heroCard" data-stage="4"><div class="heroNumber">MATCH 05</div><div class="heroArt">🌟</div><h3>LEGENDARY NIGHT</h3><p>خطوة أخرى تفصلك عن المجد.</p><div class="heroReward">🪙 3,000 COINS</div><button class="heroPlay" onclick="startHeroMatch(4)">PLAY MATCH</button><div class="heroLock">🔒</div></article>
+ <article class="heroCard" data-stage="5"><div class="heroNumber">MATCH 06</div><div class="heroArt">🥇</div><h3>GOLDEN MOMENT</h3><p>أثبت أنك تستحق مكانك بين الأساطير.</p><div class="heroReward">🪙 3,500 COINS</div><button class="heroPlay" onclick="startHeroMatch(5)">PLAY MATCH</button><div class="heroLock">🔒</div></article>
+ <article class="heroCard" data-stage="6"><div class="heroNumber">MATCH 07</div><div class="heroArt">🔥</div><h3>ROAD TO GLORY</h3><p>اقتربت من التحدي الأخير.</p><div class="heroReward">🪙 4,000 COINS</div><button class="heroPlay" onclick="startHeroMatch(6)">PLAY MATCH</button><div class="heroLock">🔒</div></article>
+ <article class="heroCard" data-stage="7"><div class="heroNumber">MATCH 08</div><div class="heroArt">👑</div><h3>HEROES CHAMPION</h3><p>أكمل السلسلة واحصل على الجائزة الكبرى.</p><div class="heroReward">🪙 10,000 COINS</div><button class="heroPlay" onclick="startHeroMatch(7)">PLAY MATCH</button><div class="heroLock">🔒</div></article>
+</div>
+<button class="heroBack" onclick="goIntro()">رجوع للشاشة الرئيسية</button>
 </div>
 </section>
 
@@ -450,11 +479,16 @@ hideAll();$(id).classList.remove("hidden");
 window.scrollTo(0,0);
 }
 function goHome(){running=false;openSection("home");renderDaily()}
-function showPlay(){openSection("play");save();renderRank()}
+function showPlay(){$("play").classList.remove("heroes-mode");openSection("play");save();renderRank()}
 function showClub(){openSection("club");renderFormation()}
 function showStore(){openSection("store");showStoreTab("players");save()}
 function showMissions(){openSection("missions");renderDaily();renderTraining()}
-function showEvents(){openSection("play");save();renderRank();renderCL();setTimeout(()=>$("eventsPanel").scrollIntoView({behavior:"smooth",block:"start"}),80)}
+function showEvents(){$("play").classList.add("heroes-mode");openSection("play");save();renderHeroes();setTimeout(()=>$("eventsPanel").scrollIntoView({behavior:"smooth",block:"start"}),80)}
+let heroUnlocked=Math.max(1,Math.min(8,Number(localStorage.getItem("adamHeroesUnlocked")||1)));
+let heroMatchIndex=-1;
+const heroRewards=[1000,1500,2000,2500,3000,3500,4000,10000];
+function renderHeroes(){const cards=document.querySelectorAll("#eventsPanel .heroCard");cards.forEach((c,i)=>{c.classList.toggle("unlocked",i<heroUnlocked);const b=c.querySelector("button");if(b)b.disabled=i>=heroUnlocked;});const t=$("heroProgressText"),f=$("heroProgressFill");if(t)t.textContent=(heroUnlocked-1)+" / 8 MATCHES WON";if(f)f.style.width=((heroUnlocked-1)/8*100)+"%";}
+function startHeroMatch(i){if(i>=heroUnlocked)return alert("اكسب المباراة السابقة عشان تفتح دي!");heroMatchIndex=i;mode=11;difficulty="medium";window.adamCLOpponent="HEROES CPU";startGame();}
 function closeModal(id){const el=$(id);if(el)el.classList.add("hidden")}
 function openAccountScreen(){closeModal("settingsModal");openSection("home");loadAccount();window.scrollTo(0,0)}
 function openSettings(){
@@ -1764,8 +1798,11 @@ function clAfterMatch(){
 function resetChampionsLeague(){if(!confirm("هل تريد إعادة بطولة دوري الأبطال من البداية؟ سيتم مسح تقدم البطولة فقط."))return;clState=clFresh();clSave();alert("تم تجهيز بطولة جديدة من 36 فريقاً!")}
 const originalCLEndMatch=endMatch;
 endMatch=function(reward){const wasCL=clMatch;originalCLEndMatch(reward);if(wasCL&&reward)clAfterMatch();else if(wasCL)clMatch=false};
+const previousHeroesEndMatch=endMatch;
+endMatch=function(reward){const stage=heroMatchIndex,won=!!reward&&scoreA>scoreB;previousHeroesEndMatch(reward);if(stage>=0){heroMatchIndex=-1;if(won){coins+=heroRewards[stage];if(stage+1>=heroUnlocked)heroUnlocked=Math.min(8,stage+2);localStorage.setItem("adamHeroesUnlocked",String(heroUnlocked));save();alert("🏆 فزت في HEROES! حصلت على "+heroRewards[stage].toLocaleString()+" كوين.");}renderHeroes();openSection("play");renderHeroes();}};
 const originalCLShowPlay=showPlay;showPlay=function(){originalCLShowPlay();renderCL()};
 renderCL();
+renderHeroes();
 
 /* تشغيل أولي */
 loadAccount();
