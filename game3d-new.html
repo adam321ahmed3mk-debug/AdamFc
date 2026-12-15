@@ -199,6 +199,19 @@ html,body{overflow-x:hidden;overflow-y:auto!important;touch-action:pan-y!importa
 #play.heroes-mode .heroTrack{touch-action:pan-x pan-y!important;overscroll-behavior-x:contain;overflow-y:visible;padding-bottom:30px}
 #play.heroes-mode .heroCard{flex-shrink:0}
 
+
+/* Premium gem packs */
+.newPackGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.newPackCard{background:linear-gradient(155deg,#172b55,#101629);border:2px solid #d9b94e;border-radius:16px;padding:12px;text-align:center;box-shadow:0 8px 22px #0008}
+.newPackArt{height:120px;border-radius:12px;display:grid;place-items:center;font-size:65px;margin-bottom:10px;text-shadow:0 0 22px #fff}
+.singleArt{background:radial-gradient(circle,#c99b30,#533b12 65%,#101629)}
+.tenArt{background:radial-gradient(circle,#4d8bff,#33216e 65%,#101629)}
+.newPackCard h3{color:#ffe18a;margin:7px 0}.newPackCard b{display:block;color:#7eeaff;font-size:20px;margin:9px}
+.newPackCard button{width:100%;background:linear-gradient(90deg,#16884a,#25c76b);color:white;border:0;border-radius:9px;padding:11px;font-weight:bold}
+#gemPackResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+#gemPackResults .playerCard{min-width:0}
+@media(max-width:380px){.newPackGrid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -355,9 +368,10 @@ html,body{overflow-x:hidden;overflow-y:auto!important;touch-action:pan-y!importa
 <p class="gems">💎 <span id="storeGems">0</span> جواهر</p>
 <p>البطاقات المكررة: <span id="duplicateCount">0</span></p>
 <div id="storeTabs">
-<button onclick="showStoreTab('players')">👤 PLAYERS</button>
-<button onclick="showStoreTab('sell')">💰 SELL PLAYERS</button>
-<button onclick="showStoreTab('packs')">🎁 PACKS</button>
+<button onclick="showStoreTab('packs')">🎁 PACK</button>
+<button onclick="showStoreTab('playerpacks')">⭐ PLAYER PACK</button>
+<button onclick="showStoreTab('players')">👤 PLAYER</button>
+<button onclick="showStoreTab('sell')">💰 SELL PLAYER</button>
 <button onclick="showStoreTab('boxes')">📦 BOX</button>
 </div>
 <div id="playersView">
@@ -379,15 +393,18 @@ html,body{overflow-x:hidden;overflow-y:auto!important;touch-action:pan-y!importa
 <div id="sellEmpty" class="small hidden">لا يوجد لاعبون للبيع حالياً.</div>
 </div>
 <div id="packsView" class="hidden">
-<div class="packBox">
-<div class="packImage">🎁</div>
-<h2>MEGA PACK</h2>
-<p>150 PLAYER CARDS</p>
-<p>⭐ 5 لاعبين مميزين و145 لاعب عادي</p>
-<div class="packPrice">💎 3000</div>
-<button onclick="openMegaPack()">OPEN PACK</button>
-</div>
+<h2>🎁 PACK</h2>
+<div class="packBox"><div class="packImage">🎁</div><h2>MEGA PACK</h2><p>150 PLAYER CARDS</p><p>⭐ 5 لاعبين مميزين و145 لاعب عادي</p><div class="packPrice">💎 3000</div><button onclick="openMegaPack()">OPEN PACK</button></div>
 <div id="packResults"></div>
+</div>
+<div id="playerPacksView" class="hidden">
+<h2>⭐ PLAYER PACK</h2>
+<p>اختار الباك المناسب وافتح لاعبين بتقييم أعلى من 90.</p>
+<div class="newPackGrid">
+<div class="newPackCard"><div class="newPackArt singleArt">⭐</div><h3>SINGLE PACK</h3><p>لاعب واحد عشوائي بتقييم 91 أو أعلى</p><b>💎 500</b><button onclick="openGemPack(1)">OPEN PACK</button></div>
+<div class="newPackCard"><div class="newPackArt tenArt">👑</div><h3>10 PLAYERS PACK</h3><p>10 لاعبين عشوائيين بتقييم 91 أو أعلى</p><b>💎 2500</b><button onclick="openGemPack(10)">OPEN PACK</button></div>
+</div>
+<div id="gemPackResults"></div>
 </div>
 <div id="boxesView" class="hidden">
 <h2>📦 SPECIAL BOX</h2>
@@ -1045,8 +1062,10 @@ function showStoreTab(tab){
 $("playersView").classList.toggle("hidden",tab!=="players");
 $("sellView").classList.toggle("hidden",tab!=="sell");
 $("packsView").classList.toggle("hidden",tab!=="packs");
+$("playerPacksView").classList.toggle("hidden",tab!=="playerpacks");
 $("boxesView").classList.toggle("hidden",tab!=="boxes");
 if(tab==="players")showCategory("all");
+if(tab==="playerpacks")$("gemPackResults").innerHTML="";
 if(tab==="sell")renderSellPlayers();
 if(tab==="boxes"){
 $("boxResult").classList.add("hidden");
@@ -1171,6 +1190,22 @@ const priceInfo=document.createElement("p");priceInfo.className="small";
 priceInfo.textContent="سعر الفتحة القادمة: "+boxNextPrice.toLocaleString("en-US")+" كوين";
 result.appendChild(priceInfo);
 result.scrollIntoView({behavior:"smooth",block:"nearest"});
+checkAchievements();
+}
+
+
+function openGemPack(count){
+const price=count===1?500:2500;
+if(gems<price)return alert("الجواهر غير كافية! تحتاج "+price+" جوهرة.");
+const pool=market.filter(p=>p&&p.id&&p.id!=="adam"&&p.id!=="starter"&&getPlayerRating(p)>90);
+if(!pool.length)return alert("لا يوجد لاعبون بتقييم أعلى من 90 في الباكيج حالياً.");
+const pack=shuffleArray(pool).slice(0,Math.min(count,pool.length));
+gems-=price;let fresh=0,dupes=0;
+pack.forEach(p=>{if(!owned.includes(p.id)){owned.push(p.id);fresh++}else{dupes++;duplicateCards++}});
+save();
+const out=$("gemPackResults");out.innerHTML="<h3 style='grid-column:1/-1;color:#ffe18a;text-align:center'>🎉 PACK OPENED! "+pack.length+" PLAYERS</h3><p style='grid-column:1/-1;text-align:center'>لاعبون جدد: "+fresh+" | بطاقات مكررة: "+dupes+"</p>";
+pack.forEach(p=>out.appendChild(renderPlayerCard(p,false)));
+out.scrollIntoView({behavior:"smooth",block:"start"});
 checkAchievements();
 }
 
