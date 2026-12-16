@@ -212,6 +212,27 @@ html,body{overflow-x:hidden;overflow-y:auto!important;touch-action:pan-y!importa
 #gemPackResults .playerCard{min-width:0}
 @media(max-width:380px){.newPackGrid{grid-template-columns:1fr}}
 
+
+/* EVENTS HUB: Champions League, World Cup and Heroes */
+#play.events-mode>.panel:first-child,#play.cl-mode>.panel:first-child,#play.wc-mode>.panel:first-child{display:none}
+#eventsHub{min-height:100vh;padding:22px 14px 40px;background:radial-gradient(ellipse at 50% 0%,#263d75,#08152c 65%,#050b18);color:#fff}
+.eventsHubTitle{text-align:center;font-size:30px;font-weight:1000;letter-spacing:2px;color:#fff;text-shadow:0 0 18px #6e9cff;margin:8px 0 4px}
+.eventsHubSub{text-align:center;color:#cbd8f7;margin:0 0 22px}
+.eventsHubGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;max-width:760px;margin:auto}
+.eventTile{position:relative;min-height:220px;border:2px solid #d9bd68;border-radius:17px;overflow:hidden;padding:0;background:#111d37;color:white;text-align:left;box-shadow:0 10px 26px #0008}
+.eventTile .tileArt{height:145px;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,#143c69,#101a3d)}
+.eventTile .tileInfo{padding:12px;background:linear-gradient(0deg,#071020,#13264a)}
+.eventTile b{display:block;font-size:16px;letter-spacing:.5px}.eventTile small{display:block;color:#c7d5f2;margin-top:5px;font-size:11px}
+.eventTile.wc{border-color:#e7c65d}.eventTile.wc .tileArt{background:linear-gradient(135deg,#174b35,#102b25)}
+.eventTile.heroes{border-color:#a5aaff}.eventTile.heroes .tileArt{background:linear-gradient(135deg,#6250bb,#171d59)}
+.eventsBack{display:block;margin:22px auto 0;background:#26385c;border:1px solid #a9c1f4;color:#fff}
+.eventSubPage{min-height:100vh;padding:16px 12px 35px;color:#fff;background:radial-gradient(ellipse at 50% 0%,#183f36,#061b19 70%,#03100e)}
+.eventSubPage h2{text-align:center;color:#ffe28a}.eventSubPage .eventBox{background:#0b241f;border:1px solid #498d70;border-radius:13px;padding:12px;margin:12px auto;max-width:900px}
+.eventSubPage select{width:100%;padding:12px;border-radius:9px;background:#102c27;color:#fff;border:1px solid #75b99a;font-size:16px}
+.eventSubPage button{margin:5px}.eventBack{background:#26385c!important;border:1px solid #a9c1f4!important;color:white!important}
+#wcGroupTable,#clStandings{overflow-x:auto}#wcGroupTable table,#clStandings table{min-width:440px}
+@media(max-width:430px){.eventsHubGrid{gap:9px}.eventTile{min-height:190px}.eventTile .tileArt{height:120px;font-size:54px}.eventTile b{font-size:13px}.eventTile small{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -298,7 +319,23 @@ html,body{overflow-x:hidden;overflow-y:auto!important;touch-action:pan-y!importa
 <p><button onclick="startGame()">ابدأ المباراة ⚽</button></p>
 <button class="option" onclick="goIntro()">رجوع للصورة الرئيسية</button>
 </div>
-<div id="eventsPanel">
+<div id="eventsHub" class="hidden">
+ <div class="eventsHubTitle">EVENTS</div><p class="eventsHubSub">اختر البطولة اللي عايز تلعبها</p>
+ <div class="eventsHubGrid">
+  <button class="eventTile" onclick="openCLEvent()"><div class="tileArt">🏆</div><div class="tileInfo"><b>CHAMPIONS LEAGUE</b><small>دوري الأبطال • البطولة الحالية</small></div></button>
+  <button class="eventTile wc" onclick="openWorldCupEvent()"><div class="tileArt">🌍🏆</div><div class="tileInfo"><b>WORLD CUP</b><small>كأس العالم • 48 منتخباً</small></div></button>
+  <button class="eventTile heroes" onclick="openHeroesEvent()"><div class="tileArt">⭐👑</div><div class="tileInfo"><b>HEROES</b><small>تحديات الأبطال • 8 مباريات</small></div></button>
+ </div><button class="eventsBack" onclick="goIntro()">رجوع للشاشة الرئيسية</button>
+</div>
+<div id="clEventPage" class="eventSubPage hidden">
+ <h2>🏆 CHAMPIONS LEAGUE</h2><div class="eventBox"><b id="eventStatus">مرحلة الدوري</b><p id="eventOpponent">ابدأ بطولة دوري الأبطال.</p><div id="eventProgress"><div id="eventProgressBar"></div></div><button onclick="startChampionsLeague()">PLAY NEXT MATCH</button><button onclick="resetChampionsLeague()">إعادة البطولة</button></div>
+ <div class="eventBox" id="clStandings"></div><div class="eventBox" id="clKnockout"></div><button class="eventBack" onclick="showEvents()">رجوع إلى EVENTS</button>
+</div>
+<div id="wcEventPage" class="eventSubPage hidden">
+ <h2>🌍 FIFA WORLD CUP</h2><div class="eventBox"><p>اختار منتخبك وابدأ رحلة كأس العالم بمشاركة 48 منتخباً.</p><select id="wcTeamSelect"><option value="">اختار منتخبك</option></select><p id="wcStatus">12 مجموعة • 3 مباريات في دور المجموعات • الأدوار الإقصائية حتى النهائي</p><button id="wcStartButton" onclick="wcStart()">ابدأ كأس العالم</button><button id="wcNextButton" class="hidden" onclick="wcPlayNext()">العب المباراة التالية</button><button onclick="wcReset()">بطولة جديدة</button></div>
+ <div class="eventBox" id="wcGroupTable">اختار منتخبك لعرض مجموعتك وجدول المباريات.</div><div class="eventBox" id="wcBracket">مسار الأدوار الإقصائية هيظهر بعد التأهل.</div><button class="eventBack" onclick="showEvents()">رجوع إلى EVENTS</button>
+</div>
+<div id="eventsPanel" class="hidden">
 <div class="heroesTop"><div><div style="font-size:12px;letter-spacing:4px;color:#bfcaff;font-weight:bold;text-align:left">EVENTS</div><div class="heroesTitle">HEROES</div></div><div class="goldenTab">⭐ EVENT GOLDEN PLAYER</div></div>
 <p class="heroesSub">HISTORY • LEGENDS • GREAT MOMENTS</p>
 <div class="heroProgress"><div id="heroProgressText">0 / 8 MATCHES WON</div><div class="heroProgressBar"><span id="heroProgressFill"></span></div></div>
@@ -312,7 +349,7 @@ html,body{overflow-x:hidden;overflow-y:auto!important;touch-action:pan-y!importa
  <article class="heroCard" data-stage="6"><div class="heroNumber">MATCH 07</div><div class="heroArt">🔥</div><h3>ROAD TO GLORY</h3><p>اقتربت من التحدي الأخير.</p><div class="heroReward">🪙 4,000 COINS</div><button class="heroPlay" onclick="startHeroMatch(6)">PLAY MATCH</button><div class="heroLock">🔒</div></article>
  <article class="heroCard" data-stage="7"><div class="heroNumber">MATCH 08</div><div class="heroArt">👑</div><h3>HEROES CHAMPION</h3><p>أكمل السلسلة واحصل على الجائزة الكبرى.</p><div class="heroReward">🪙 10,000 COINS</div><button class="heroPlay" onclick="startHeroMatch(7)">PLAY MATCH</button><div class="heroLock">🔒</div></article>
 </div>
-<button class="heroBack" onclick="goIntro()">رجوع للشاشة الرئيسية</button>
+<button class="heroBack" onclick="showEvents()">رجوع إلى EVENTS</button>
 </div>
 </section>
 
@@ -503,16 +540,20 @@ hideAll();$(id).classList.remove("hidden");
 window.scrollTo(0,0);
 }
 function goHome(){running=false;openSection("home");renderDaily()}
-function showPlay(){$("play").classList.remove("heroes-mode");openSection("play");save();renderRank()}
+function showPlay(){$("play").classList.remove("heroes-mode","events-mode","cl-mode","wc-mode");openSection("play");save();renderRank()}
 function showClub(){openSection("club");renderFormation()}
 function showStore(){openSection("store");showStoreTab("players");save()}
 function showMissions(){openSection("missions");renderDaily();renderTraining()}
-function showEvents(){$("play").classList.add("heroes-mode");openSection("play");save();renderHeroes();setTimeout(()=>$("eventsPanel").scrollIntoView({behavior:"smooth",block:"start"}),80)}
+function showEvents(){$("play").classList.remove("heroes-mode","cl-mode","wc-mode");$("play").classList.add("events-mode");openSection("play");$("eventsHub").classList.remove("hidden");$("eventsPanel").classList.add("hidden");$("clEventPage").classList.add("hidden");$("wcEventPage").classList.add("hidden");save();window.scrollTo(0,0)}
+function openHeroesEvent(){$("eventsHub").classList.add("hidden");$("eventsPanel").classList.remove("hidden");$("clEventPage").classList.add("hidden");$("wcEventPage").classList.add("hidden");$("play").classList.remove("cl-mode","wc-mode");$("play").classList.add("heroes-mode");renderHeroes();window.scrollTo(0,0)}
+function openCLEvent(){$("eventsHub").classList.add("hidden");$("eventsPanel").classList.add("hidden");$("wcEventPage").classList.add("hidden");$("clEventPage").classList.remove("hidden");$("play").classList.remove("heroes-mode","wc-mode");$("play").classList.add("cl-mode");renderCL();window.scrollTo(0,0)}
+function openWorldCupEvent(){$("eventsHub").classList.add("hidden");$("eventsPanel").classList.add("hidden");$("clEventPage").classList.add("hidden");$("wcEventPage").classList.remove("hidden");$("play").classList.remove("heroes-mode","cl-mode");$("play").classList.add("wc-mode");wcInitUI();window.scrollTo(0,0)}
+
 let heroUnlocked=Math.max(1,Math.min(8,Number(localStorage.getItem("adamHeroesUnlocked")||1)));
 let heroMatchIndex=-1;
 const heroRewards=[1000,1500,2000,2500,3000,3500,4000,10000];
 function renderHeroes(){const cards=document.querySelectorAll("#eventsPanel .heroCard");cards.forEach((c,i)=>{c.classList.toggle("unlocked",i<heroUnlocked);const b=c.querySelector("button");if(b)b.disabled=i>=heroUnlocked;});const t=$("heroProgressText"),f=$("heroProgressFill");if(t)t.textContent=(heroUnlocked-1)+" / 8 MATCHES WON";if(f)f.style.width=((heroUnlocked-1)/8*100)+"%";}
-function startHeroMatch(i){if(i>=heroUnlocked)return alert("اكسب المباراة السابقة عشان تفتح دي!");heroMatchIndex=i;mode=11;difficulty="medium";window.adamCLOpponent="HEROES CPU";startGame();}
+function startHeroMatch(i){if(i>=heroUnlocked)return alert("اكسب المباراة السابقة عشان تفتح دي!");heroMatchIndex=i;window.adamCLUser=accountName;mode=11;difficulty="medium";window.adamCLOpponent="HEROES CPU";startGame();}
 function closeModal(id){const el=$(id);if(el)el.classList.add("hidden")}
 function openAccountScreen(){closeModal("settingsModal");openSection("home");loadAccount();window.scrollTo(0,0)}
 function openSettings(){
@@ -1401,6 +1442,7 @@ arr.push({x,y,homeX:x,homeY:y,team,number:i+1,speed:2.1});
 return arr;
 }
 function startGame(){
+if(!clMatch&&!wcMatch&&heroMatchIndex<0)window.adamCLUser=accountName;
 enterFullscreen();
 hideAll();$("mainHeader").classList.add("hidden");
 $("introScreen").classList.add("hidden");$("gameArea").classList.remove("hidden");
@@ -1411,7 +1453,7 @@ matchWasBehind=false;matchBarHit=false;matchShooterGoals={};lastShooter=null;
 running=true;keys={};matchStart=Date.now();aiLastAction=Date.now();
 $("timer").textContent="02:00";updateScore();draw();requestAnimationFrame(loop);
 }
-function updateScore(){const rival=window.adamCLOpponent||"CPU";$("score").textContent=accountName+" "+scoreA+" - "+scoreB+" "+rival}
+function updateScore(){const rival=window.adamCLOpponent||"CPU";$("score").textContent=(window.adamCLUser||accountName)+" "+scoreA+" - "+scoreB+" "+rival}
 function updateTimer(){
 const elapsed=Math.floor((Date.now()-matchStart)/1000);
 const left=Math.max(0,matchDuration-elapsed);
@@ -1788,7 +1830,7 @@ function clPlayNext(){
   if(clState.played>=8){clFinishLeague();return}
   const opponent=clState.leagueOpponents[clState.played];clState.pending={opponent,phase:"league"};
  }else if(clState.pending==null){return alert("لا توجد مباراة جاهزة حالياً.")}
- clMatch=true;mode=11;window.adamCLOpponent=clState.pending?clState.pending.opponent:"CPU";startGame();
+ clMatch=true;mode=11;window.adamCLUser=CL_USER;window.adamCLOpponent=clState.pending?clState.pending.opponent:"CPU";startGame();
 }
 function startChampionsLeague(){if(!clState.active||clState.done)clStart();else clPlayNext()}
 function clFinishLeague(){
@@ -1845,6 +1887,28 @@ endMatch=function(reward){const stage=heroMatchIndex,won=!!reward&&scoreA>scoreB
 const originalCLShowPlay=showPlay;showPlay=function(){originalCLShowPlay();renderCL()};
 renderCL();
 renderHeroes();
+
+
+/* ADAM FC WORLD CUP - 48 NATIONAL TEAMS */
+const wcTeams=["Argentina","France","Brazil","England","Spain","Germany","Portugal","Netherlands","Italy","Belgium","Croatia","Uruguay","Morocco","Egypt","Japan","South Korea","USA","Mexico","Canada","Senegal","Nigeria","Ghana","Cameroon","Ivory Coast","Algeria","Tunisia","Australia","Saudi Arabia","Iran","Qatar","Switzerland","Denmark","Sweden","Norway","Poland","Ukraine","Turkey","Austria","Serbia","Scotland","Wales","Chile","Colombia","Ecuador","Paraguay","Costa Rica","South Africa","New Zealand"];
+let wcState=null,wcMatch=false;
+function wcFresh(team){return {team,phase:"groups",played:0,groups:[],userGroup:-1,userOpponents:[],pending:null,qualified:[],roundTeams:[],roundWinners:[],history:[],done:false,champion:false}}
+function wcLoad(){try{const x=JSON.parse(localStorage.getItem("adamWorldCup")||"null");if(x&&x.team&&x.groups&&x.groups.length===12)return x}catch(e){}return null}
+wcState=wcLoad();
+function wcSave(){if(wcState)localStorage.setItem("adamWorldCup",JSON.stringify(wcState));wcRender()}
+function wcInitUI(){const sel=$("wcTeamSelect");if(sel&&sel.options.length<=1){wcTeams.forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;sel.appendChild(o)})}if(wcState){if(sel)sel.value=wcState.team;$("wcStartButton").classList.add("hidden");$("wcNextButton").classList.toggle("hidden",wcState.done);wcRender()}else{$("wcStartButton").classList.remove("hidden");$("wcNextButton").classList.add("hidden")}}
+function wcShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function wcScore(){return Math.floor(Math.random()*4)}
+function wcApply(g,a,b,ga,gb){const A=g.table.find(x=>x.name===a),B=g.table.find(x=>x.name===b);if(!A||!B)return;A.p++;B.p++;A.gf+=ga;A.ga+=gb;B.gf+=gb;B.ga+=ga;if(ga>gb){A.pts+=3;A.w++ ;B.l++}else if(ga<gb){B.pts+=3;B.w++;A.l++}else{A.pts++;B.pts++;A.d++;B.d++}}
+function wcRank(g){return g.table.slice().sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)}
+function wcStart(){const team=$("wcTeamSelect").value;if(!team)return alert("اختار منتخبك الأول!");wcState=wcFresh(team);const all=wcShuffle(wcTeams.filter(x=>x!==team));all.unshift(team);for(let i=0;i<12;i++){const arr=all.slice(i*4,i*4+4);wcState.groups.push({name:String.fromCharCode(65+i),teams:arr,table:arr.map(name=>({name,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})),round:0})}wcState.userGroup=0;wcState.userOpponents=[wcState.groups[0].teams[1],wcState.groups[0].teams[2],wcState.groups[0].teams[3]];wcState.active=true;wcSave();$("wcStartButton").classList.add("hidden");$("wcNextButton").classList.remove("hidden");wcPlayNext()}
+function wcPlayNext(){if(!wcState||wcState.done||wcMatch)return;if(wcState.phase==="groups"){if(wcState.played>=3){wcFinishGroups();return}const g=wcState.groups[wcState.userGroup],opp=wcState.userOpponents[wcState.played];const pairs=[[0,1,2,3],[0,2,1,3],[0,3,1,2]][wcState.played];for(let i=0;i<4;i+=2){const a=g.teams[pairs[i]],b=g.teams[pairs[i+1]];if(a===wcState.team||b===wcState.team)continue;const ga=wcScore(),gb=wcScore();wcApply(g,a,b,ga,gb);g.round++}wcState.pending={phase:"groups",opponent:opp};}else if(wcState.pending){/* resume current knockout fixture */}else return alert("لا توجد مباراة جاهزة حالياً.");wcMatch=true;mode=11;window.adamCLOpponent=wcState.pending.opponent;window.adamCLUser=wcState.team;startGame()}
+function wcFinishGroups(){const allThird=[];const q=[];wcState.groups.forEach(g=>{const r=wcRank(g);q.push(r[0].name,r[1].name);allThird.push(r[2])});allThird.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga));q.push(...allThird.slice(0,8).map(x=>x.name));if(!q.includes(wcState.team)){wcState.phase="out";wcState.done=true;wcState.history.push("لم يتأهل منتخبك إلى دور الـ32.");wcState.pending=null;wcSave();return}wcState.qualified=q;wcState.phase="r32";wcPrepareRound(q);wcSave()}
+function wcPrepareRound(teams){let a=wcShuffle(teams);if(!a.includes(wcState.team))a[0]=wcState.team;let idx=a.indexOf(wcState.team);if(idx%2===1)[a[idx-1],a[idx]]=[a[idx],a[idx-1]];wcState.roundTeams=a;wcState.roundWinners=new Array(a.length/2);for(let i=0;i<a.length;i+=2){let x=a[i],y=a[i+1];if(x===wcState.team||y===wcState.team)continue;const sx=wcScore(),sy=wcScore();wcState.roundWinners[i/2]=sx===sy?(Math.random()<.5?x:y):(sx>sy?x:y)}let ui=a.indexOf(wcState.team);wcState.pending={phase:wcState.phase,opponent:a[ui%2===0?ui+1:ui-1],pair:Math.floor(ui/2)};}
+function wcAfterMatch(){if(!wcMatch||!wcState)return;wcMatch=false;const p=wcState.pending;if(!p)return;const ga=scoreA,gb=scoreB;wcState.history.push(p.phase+": "+wcState.team+" "+ga+"-"+gb+" "+p.opponent);if(p.phase==="groups"){const g=wcState.groups[wcState.userGroup];wcApply(g,wcState.team,p.opponent,ga,gb);wcState.played++;wcState.pending=null;if(wcState.played>=3)wcFinishGroups()}else{let won=ga>gb;if(ga===gb){won=Math.random()<.5;alert("ركلات الترجيح: "+(won?"منتخبك تأهل":"المنافس تأهل"))}if(!won){wcState.phase="out";wcState.done=true;wcState.pending=null;wcState.history.push("انتهت رحلة منتخبك في البطولة.")}else{wcState.roundWinners[p.pair]=wcState.team;const winners=wcState.roundWinners.filter(Boolean);wcState.pending=null;if(winners.length===1){wcState.phase="won";wcState.done=true;wcState.champion=true;coins+=50000;trainingPoints+=1000;gems+=5000;save();saveTraining();alert("🏆 بطل كأس العالم! 50,000 كوين + 1,000 نقطة تطوير + 5,000 جوهرة!")}else{const next={r32:"r16",r16:"qf",qf:"sf",sf:"final"}[p.phase];wcState.phase=next;wcPrepareRound(winners)}}}wcSave();openWorldCupEvent()}
+function wcRender(){if(!wcState)return;const g=wcState.groups[wcState.userGroup];let txt="<h3>المجموعة "+g.name+" — "+wcState.team+"</h3><table style='width:100%;border-collapse:collapse;font-size:12px'><tr><th>المنتخب</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>نقاط</th></tr>"+wcRank(g).map(x=>"<tr><td>"+x.name+"</td><td>"+x.p+"</td><td>"+x.w+"</td><td>"+x.d+"</td><td>"+x.l+"</td><td>"+x.pts+"</td></tr>").join("")+"</table><p>مباريات منتخبك: "+wcState.played+" / 3</p>";$("wcGroupTable").innerHTML=txt;$("wcStatus").textContent=wcState.champion?"مبروك! منتخبك بطل العالم 🏆":wcState.done?"انتهت مشاركة منتخبك.":"المرحلة الحالية: "+({groups:"دور المجموعات",r32:"دور الـ32",r16:"دور الـ16",qf:"ربع النهائي",sf:"نصف النهائي",final:"النهائي"}[wcState.phase]||wcState.phase);$("wcNextButton").classList.toggle("hidden",wcState.done);$("wcBracket").innerHTML="<h3>🏆 طريق البطولة</h3>"+wcState.history.slice(-12).map(x=>"<p>"+x+"</p>").join("")+"<p>المتأهلون من المجموعات: "+(wcState.qualified.length||"سيتم تحديدهم بعد المجموعات")+"</p>"}
+function wcReset(){if(!confirm("تبدأ كأس عالم جديدة؟ سيتم مسح تقدم كأس العالم فقط."))return;wcState=null;localStorage.removeItem("adamWorldCup");$("wcTeamSelect").value="";$("wcStartButton").classList.remove("hidden");$("wcNextButton").classList.add("hidden");$("wcGroupTable").textContent="اختار منتخبك لعرض مجموعتك وجدول المباريات.";$("wcBracket").textContent="مسار الأدوار الإقصائية هيظهر بعد التأهل.";$("wcStatus").textContent="12 مجموعة • 3 مباريات في دور المجموعات • الأدوار الإقصائية حتى النهائي"}
+const previousEndForWorldCup=endMatch;endMatch=function(reward){const wasWC=wcMatch;previousEndForWorldCup(reward);if(wasWC)wcAfterMatch()};
 
 /* تشغيل أولي */
 loadAccount();
